@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listëprezencat e punonjësve</title>
+<style>
+:root{
+  --bg:#f3f4f6; --card:#fff; --ink:#1f2937; --muted:#6b7280; --line:#d9dce1;
+  --accent:#1d4ed8; --accent-ink:#fff; --soft:#eff4ff; --warn:#92400e; --warnbg:#fef3c7; --danger:#b91c1c;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.topbar .in{max-width:1280px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.brand{font-weight:700;font-size:17px;margin-right:auto}
+.brand small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.ctrl{display:flex;gap:6px;align-items:center}
+.ctrl label{color:var(--muted);font-size:13px}
+select,input[type=text],input[type=number],input[type=date],textarea{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff;min-width:0}
+textarea{width:100%;resize:vertical}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#f8fafc}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.primary:hover{background:#1e40af}
+.btn.sm{padding:3px 8px;font-size:13px}
+.btn.danger{color:var(--danger)}
+.tabs{max-width:1280px;margin:0 auto;padding:0 16px;display:flex;gap:2px;overflow-x:auto}
+.tab{border:0;background:none;padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;color:var(--muted);white-space:nowrap}
+.tab[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+main{max-width:1280px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h2{margin:0 0 8px;font-size:16px}
+.card h3{margin:14px 0 6px;font-size:14px}
+.muted{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.note{background:var(--soft);border-radius:8px;padding:8px 12px;font-size:13.5px}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:13.5px;margin-top:8px}
+table.ed{border-collapse:collapse;width:100%;font-size:14px}
+table.ed th{background:#f3f4f6;text-align:left;font-weight:600;padding:5px 6px;border-bottom:1px solid var(--line);position:sticky;top:0}
+table.ed td{padding:3px 4px;border-bottom:1px solid #eceef1;vertical-align:middle}
+table.ed input{width:100%}
+table.ed td.num{width:36px;color:var(--muted);text-align:center}
+.tbl-scroll{max-height:68vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 18px}
+.field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:2px}
+.field input,.field textarea,.field select{width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:#eef2f7;border-radius:999px;padding:3px 10px;font-size:13px}
+.abs-list{list-style:none;margin:8px 0 0;padding:0}
+.abs-list li{display:flex;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid #eceef1}
+.abs-list .c{font-weight:700;min-width:34px;text-align:center;border-radius:5px;padding:1px 6px}
+.code-R{background:#fde2e2}.code-Lz{background:#dbeafe}.code-M{background:#fef3c7}
+.docs-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:18px 0 8px}
+.docs-head h2{margin:0;font-size:16px}
+.stage{overflow:auto;padding:10px 0 24px}
+.zoomer{transform-origin:top left}
+
+/* ================== DOKUMENTET (letra) ================== */
+.sheet{background:#fff;color:#000;box-shadow:0 1px 6px rgba(0,0,0,.25);margin:0 auto 22px;font-family:"Times New Roman",Times,"Liberation Serif",serif}
+.sheet.land{width:297mm;padding:5mm 4mm}
+.sheet.land2{width:297mm;padding:12mm}
+.sheet.port{width:210mm;padding:15mm 18mm;min-height:297mm}
+.lh{text-align:center;font-size:11pt;line-height:4.4mm}
+.lh img{display:block;margin:0 auto;width:150mm;height:auto}
+.lh2{display:flex;justify-content:space-between;border-top:.5mm solid #000;font-size:12pt;margin-top:.6mm}
+.lh2 a{color:#0000ee;text-decoration:underline}
+.sheet.port .lh2{font-size:11pt}
+
+/* Mësues */
+.mes-head{position:relative;height:17mm;font-weight:700;font-size:11pt;line-height:4.8mm;white-space:pre}
+.mes-head .t{position:absolute;left:46%;top:4.8mm}
+table.mes{border-collapse:collapse;table-layout:fixed;width:100%;font-size:7.5pt}
+table.mes th,table.mes td{border:.25mm solid #000;padding:0 .3mm;text-align:center;overflow:hidden;white-space:nowrap;height:3.55mm;line-height:3.3mm}
+table.mes th{background:#d9d9d9;font-weight:700}
+table.mes thead tr.h1 th{height:5mm}
+table.mes thead tr.h2 th{height:15mm}
+table.mes td.nm{text-align:left;padding-left:1mm}
+table.mes td.sj{font-size:6.5pt}
+table.mes td.dy{font-size:7pt}
+table.mes td.b{font-weight:700}
+table.mes td.nt{white-space:normal;font-size:6.5pt;line-height:2.9mm;overflow:visible}
+table.mes th.vt span,table.mes th.dn span{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+table.mes th.dn{font-size:6pt;padding:0}
+table.mes th.dn span{font-size:6pt}
+table.mes th.big{font-size:9pt}
+table.mes th.it{font-style:italic}
+.mes-sub-title{font-weight:700;font-size:13pt;text-align:center;margin:5mm 0 1.5mm}
+.mes-legend{margin-top:3mm;font:700 9pt Calibri,Arial,sans-serif;line-height:3.8mm;break-inside:avoid}
+.mes-sign{margin:4mm 0 0 43%;width:30%;text-align:center;font-size:11pt;break-inside:avoid}
+.mes-sign b{display:block}
+
+/* Sekretare / Sanitare */
+.sk-meta{display:flex;justify-content:space-between;font-weight:700;font-size:12pt;margin-top:12mm}
+.sk-sub{margin-top:4mm;font-size:12pt;line-height:5.6mm}
+.sk-sub div{display:flex}
+.sk-sub b{display:inline-block;width:29mm;flex:none}
+table.sk{border-collapse:collapse;table-layout:fixed;width:100%;margin-top:4mm;font-size:8pt}
+table.sk th,table.sk td{border:.25mm solid #000;padding:0 .3mm;text-align:center;height:5.6mm;line-height:3.4mm;overflow:hidden}
+table.sk th{font-weight:400;font-size:8pt;height:8mm}
+table.sk td.dy{font-family:Calibri,Arial,sans-serif;font-size:8.5pt}
+table.sk td.sm{font-family:Calibri,Arial,sans-serif;font-size:11pt}
+table.sk td.nm{text-align:center}
+table.sk th.sd{font-size:6pt}
+.sk-note{margin-top:4mm;font-size:12pt}
+.sk-sign{display:flex;margin-top:8mm;break-inside:avoid;font-weight:700;font-size:12pt;text-align:center}
+.sk-sign>div{flex:1}
+
+/* Shkresa */
+.sh-line{display:flex;justify-content:space-between;font-size:12pt;font-style:italic}
+.sh-sp{height:5mm}
+.sh-b{font-weight:700;font-size:12pt}
+.sh-p{text-align:justify;font-size:12pt;line-height:5.5mm;text-indent:10mm;margin:5mm 0 0}
+.sh-sign{text-align:center;font-weight:700;font-size:12pt}
+
+/* ndërveprim në pamje paraprake */
+.clk{cursor:pointer}
+.clk:hover{outline:1.5px solid #1d4ed8;outline-offset:-1.5px}
+td.c-R,td.c-Lz,td.c-M{font-weight:700}
+@media screen{
+  td.c-R{background:#fde2e2}td.c-Lz{background:#dbeafe}td.c-M{background:#fef3c7}
+  [contenteditable]:hover{background:#fff8d6}
+  [contenteditable]:focus{background:#fff3b0;outline:1px solid #b8860b}
+}
+
+/* ================== PRINTIM ================== */
+@page land{size:A4 landscape;margin:0}
+@page land2{size:A4 landscape;margin:0}
+@page port{size:A4 portrait;margin:0}
+tr.spc{display:none}
+@media print{
+  html,body{background:#fff}
+  .topbar,.app-only,.docs-head,.tabs,.panel:not(#panel-docs){display:none!important}
+  main{padding:0;max-width:none}
+  .stage{padding:0;overflow:visible}
+  .zoomer{zoom:1!important;transform:none!important;width:auto!important;height:auto!important}
+  .sheet{box-shadow:none;margin:0;width:auto!important;min-height:0!important;break-after:page}
+  .sheet.land{padding:5mm 4mm 0!important}.sheet.land2{padding:12mm!important}.sheet.port{padding:15mm 18mm!important}
+  tr.spc{display:table-row}
+  table.mes tr.spc td{border:0;height:5mm;padding:0;background:#fff}
+  .sheet:last-child{break-after:auto}
+  .sheet.land{page:land}.sheet.land2{page:land2}.sheet.port{page:port}
+  body[data-print=shk] .sheet:not([data-doc=shk]),
+  body[data-print=mes] .sheet:not([data-doc=mes]),
+  body[data-print=sek] .sheet:not([data-doc=sek]),
+  body[data-print=san] .sheet:not([data-doc=san]){display:none!important}
+  body[data-print=shk] .sheet[data-doc=shk],body[data-print=mes] .sheet[data-doc=mes],
+  body[data-print=sek] .sheet[data-doc=sek],body[data-print=san] .sheet[data-doc=san]{break-after:auto}
+  table.mes thead{display:table-header-group}
+  tr{break-inside:avoid}
+  .clk:hover{outline:none}
+}
+</style>
+</head>
+<body>
+<div id="loginBox" style="display:none;position:fixed;inset:0;z-index:9999;background:#f3f4f6;align-items:center;justify-content:center;font-family:sans-serif">
+  <div style="background:#fff;padding:24px 28px;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.15);width:min(340px,90vw)">
+    <h2 style="margin:0 0 14px;font-size:18px">Hyrje</h2>
+    <input id="loginEmail" type="email" placeholder="Email" autocomplete="username" style="width:100%;box-sizing:border-box;padding:9px;margin-bottom:8px">
+    <input id="loginPass" type="password" placeholder="Fjalëkalimi" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:9px;margin-bottom:10px" onkeydown="if(event.key==='Enter')document.getElementById('loginBtn').click()">
+    <button id="loginBtn" style="width:100%;padding:10px;cursor:pointer">Hyr</button>
+    <div id="loginErr" style="color:#b00020;font-size:13px;margin-top:8px"></div>
+  </div>
+</div>
+<div class="app-only" style="position:fixed;right:10px;bottom:8px;font:12px sans-serif;color:#555;background:#fffc;padding:3px 8px;border-radius:6px;z-index:50"><span id="cloudStatus"></span> <button id="logoutBtn" style="display:none;margin-left:6px;font-size:12px;cursor:pointer">Dil</button></div>
+<header class="topbar app-only">
+  <div class="in">
+    <div class="brand">Listëprezencat e punonjësve<small id="schoolName"></small></div>
+    <div class="ctrl"><label for="selMonth">Muaji</label><select id="selMonth"></select>
+      <label for="selYear">Viti</label><select id="selYear"></select></div>
+    <button class="btn primary" id="btnPrintAll">Printo / ruaj PDF (të 4)</button>
+    <button class="btn" id="btnXlsx">Shkarko Excel (.xlsx)</button>
+  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+</header>
+
+<main>
+  <section class="panel" id="panel-docs">
+    <div class="app-only" id="docsInfo"></div>
+    <div id="docsStage" class="stage"><div class="zoomer" id="zoomer"></div></div>
+  </section>
+  <section class="panel app-only" id="panel-abs" hidden></section>
+  <section class="panel app-only" id="panel-staff" hidden></section>
+  <section class="panel app-only" id="panel-hol" hidden></section>
+  <section class="panel app-only" id="panel-set" hidden></section>
+</main>
+
+<script>
+"use strict";
+/* ------------------------------------------------------------------ */
+/*  TË DHËNAT FILLESTARE (nga Excel-i)                                 */
+/* ------------------------------------------------------------------ */
+const DEFAULTS = {"teachers": [{"id": "t1", "name": "Shefki Corja", "pos": "Drejtor", "grp": "I", "subj": "Ekonomi", "plan": null, "fakt": null, "note": ""}, {"id": "t2", "name": "Drini Gjeci", "pos": "Zv/dr", "grp": "I", "subj": "Gjeogra", "plan": 6, "fakt": 6, "note": ""}, {"id": "t3", "name": "Mendim Mera", "pos": "Zv/dr", "grp": "II", "subj": "Tik", "plan": 6, "fakt": 6, "note": ""}, {"id": "t4", "name": "Riza Cibaku", "pos": "Zv/dr", "grp": "III", "subj": "Ed. Fizik", "plan": 6, "fakt": 6, "note": ""}, {"id": "t5", "name": "Ali Nesimi", "pos": "AML", "grp": "I", "subj": "Matemat", "plan": 20, "fakt": 20, "note": ""}, {"id": "t6", "name": "Anila Daci", "pos": "AML", "grp": "I", "subj": "Matemat", "plan": 20, "fakt": 20, "note": ""}, {"id": "t7", "name": "Blerim Lazimi", "pos": "AML", "grp": "I", "subj": "Fizikë", "plan": 20, "fakt": 20, "note": ""}, {"id": "t8", "name": "Etleva Tafa", "pos": "AML", "grp": "I", "subj": "Ed. Fizik", "plan": 21, "fakt": 21, "note": ""}, {"id": "t9", "name": "Miranda Çiku", "pos": "AML", "grp": "I", "subj": "Gjeogra", "plan": 6, "fakt": 6, "note": "Koordinatore e cilësisë"}, {"id": "t10", "name": "Natasha Xhembulla", "pos": "AML", "grp": "I", "subj": "Kimi", "plan": 20, "fakt": 20, "note": ""}, {"id": "t11", "name": "Resmije Brahimi", "pos": "AML", "grp": "I", "subj": "Gju - Let", "plan": 18, "fakt": 18, "note": ""}, {"id": "t12", "name": "Rifan Zhuzhi", "pos": "AML", "grp": "I", "subj": "Matemat", "plan": 20, "fakt": 20, "note": ""}, {"id": "t13", "name": "Valbona Muça", "pos": "AML", "grp": "I", "subj": "Biologji", "plan": 20, "fakt": 20, "note": ""}, {"id": "t14", "name": "Dallandyshe Zhuka", "pos": "AML", "grp": "I", "subj": "His-Filo", "plan": 20, "fakt": 20, "note": ""}, {"id": "t15", "name": "Diana Hoxha", "pos": "AML", "grp": "II", "subj": "Biologji", "plan": 20, "fakt": 20, "note": ""}, {"id": "t16", "name": "Edlira Kaloshi", "pos": "AML", "grp": "I", "subj": "Gju - Let", "plan": 18, "fakt": 18, "note": ""}, {"id": "t17", "name": "Elida Çera", "pos": "AML", "grp": "I", "subj": "Gjeogra", "plan": 20, "fakt": 20, "note": ""}, {"id": "t18", "name": "Fatmir Paci", "pos": "AML", "grp": "I", "subj": "Gju - Let", "plan": 18, "fakt": 18, "note": ""}, {"id": "t19", "name": "Liljana Sadikaj", "pos": "AML", "grp": "II", "subj": "Ekonomi", "plan": 20, "fakt": 20, "note": ""}, {"id": "t20", "name": "Marjana Zebi", "pos": "AML", "grp": "I", "subj": "His-Qyte", "plan": 20, "fakt": 20, "note": ""}, {"id": "t21", "name": "Matilda Tafa", "pos": "AML", "grp": "I", "subj": "Gju - Let", "plan": 18, "fakt": 18, "note": ""}, {"id": "t22", "name": "Tefta Nuredini", "pos": "AML", "grp": "I", "subj": "Gju - Let", "plan": 6, "fakt": 6, "note": "Koordinatore e karrierës"}, {"id": "t23", "name": "Valbona Vranezi", "pos": "AML", "grp": "I", "subj": "Qytetari", "plan": 20, "fakt": 20, "note": ""}, {"id": "t24", "name": "Jurida Zebi", "pos": "AML", "grp": "II", "subj": "Gju - Let", "plan": 18, "fakt": 18, "note": ""}, {"id": "t25", "name": "Bexhet Hysa", "pos": "AML", "grp": "II", "subj": "Ed. Fizik", "plan": 11, "fakt": 11, "note": ""}, {"id": "t26", "name": "Albina Shahi", "pos": "AML", "grp": "III", "subj": "Anglisht", "plan": 20, "fakt": 20, "note": ""}, {"id": "t27", "name": "Donalda Vraniçi", "pos": "AML", "grp": "III", "subj": "Biologji", "plan": 20, "fakt": 20, "note": ""}, {"id": "t28", "name": "Erjola Lata", "pos": "AML", "grp": "III", "subj": "Anglisht", "plan": 20, "fakt": 20, "note": ""}, {"id": "t29", "name": "Esmeralda Lusha", "pos": "AMU", "grp": "II", "subj": "His-Filo", "plan": 20, "fakt": 20, "note": ""}, {"id": "t30", "name": "Maringlena Selami", "pos": "AML", "grp": "III", "subj": "Gjeogra", "plan": 20, "fakt": 20, "note": ""}, {"id": "t31", "name": "Nertila Hysa", "pos": "AML", "grp": "III", "subj": "Anglisht", "plan": 20, "fakt": 20, "note": ""}, {"id": "t32", "name": "Armelda Iskurti", "pos": "AML", "grp": "IV", "subj": "Anglisht", "plan": 20, "fakt": 20, "note": ""}, {"id": "t33", "name": "Besjan Muça", "pos": "AML", "grp": "IV", "subj": "Ed. Fizik", "plan": 22, "fakt": 22, "note": ""}, {"id": "t34", "name": "Elida Ruçi", "pos": "AML", "grp": "III", "subj": "Gju - Let", "plan": 18, "fakt": 18, "note": ""}, {"id": "t35", "name": "Elvira Titini", "pos": "AML", "grp": "IV", "subj": "Soc-Psik", "plan": 20, "fakt": 20, "note": ""}, {"id": "t36", "name": "Klodjana Jashari", "pos": "AML", "grp": "IV", "subj": "Ed. Fizik", "plan": 21, "fakt": 21, "note": ""}, {"id": "t37", "name": "Mirjan Raza", "pos": "AML", "grp": "III", "subj": "Ed. Fizik", "plan": 21, "fakt": 21, "note": ""}, {"id": "t38", "name": "Oligerta Sula", "pos": "AML", "grp": "IV", "subj": "Gjerman", "plan": 20, "fakt": 20, "note": ""}, {"id": "t39", "name": "Premtim Shehu", "pos": "AML", "grp": "IV", "subj": "His-Filo", "plan": 20, "fakt": 20, "note": ""}, {"id": "t40", "name": "Rovena Kiçi", "pos": "AML", "grp": "III", "subj": "Fizikë", "plan": 20, "fakt": 20, "note": ""}, {"id": "t41", "name": "Teneda Toçi", "pos": "AML", "grp": "IV", "subj": "Gju - Let", "plan": 18, "fakt": 18, "note": ""}, {"id": "t42", "name": "Xhoana Cerjani", "pos": "AML", "grp": "IV", "subj": "TIK", "plan": 20, "fakt": 20, "note": ""}, {"id": "t43", "name": "Zamira Elezi", "pos": "AML", "grp": "IV", "subj": "Gjeogra", "plan": 20, "fakt": 20, "note": ""}, {"id": "t44", "name": "Manushaqe Bruçi", "pos": "AML", "grp": "II", "subj": "Anglisht", "plan": 10, "fakt": 10, "note": "Kryetare sindikate"}, {"id": "t45", "name": "Denis Lamullari", "pos": "AML", "grp": "II", "subj": "Matemat", "plan": 20, "fakt": 20, "note": ""}, {"id": "t46", "name": "Sadin Tola", "pos": "AML", "grp": "III", "subj": "Matemat", "plan": 20, "fakt": 20, "note": ""}, {"id": "t47", "name": "Ilda Grosha", "pos": "AML", "grp": "IV", "subj": "Shk Soc", "plan": 20, "fakt": 20, "note": ""}, {"id": "t48", "name": "Erlind Kamberi", "pos": "AML", "grp": "IV", "subj": "Gju - Let", "plan": 18, "fakt": 18, "note": ""}, {"id": "t49", "name": "Eriola Çela", "pos": "AML", "grp": "IV", "subj": "Matemat", "plan": 20, "fakt": 20, "note": ""}, {"id": "t50", "name": "Rabaxhan Pilafi", "pos": "AML", "grp": "IV", "subj": "Matemat", "plan": 20, "fakt": 20, "note": ""}, {"id": "t51", "name": "Lorenca Karasani", "pos": "AML", "grp": "IV", "subj": "Kimi", "plan": 20, "fakt": 20, "note": ""}, {"id": "t52", "name": "Armend Murrja", "pos": "AML", "grp": "IV", "subj": "Ed. Fizik", "plan": 21, "fakt": 21, "note": ""}, {"id": "t53", "name": "Ylber Muça", "pos": "AML", "grp": "IV", "subj": "Ed. Fizik", "plan": 21, "fakt": 21, "note": ""}, {"id": "t54", "name": "Bukurie Tufa", "pos": "AML", "grp": "IV", "subj": "Gju - Let", "plan": 18, "fakt": 18, "note": ""}, {"id": "t55", "name": "Dorina Selmani", "pos": "AML", "grp": "IV", "subj": "TIK", "plan": 20, "fakt": 20, "note": ""}, {"id": "t56", "name": "Roalda Domazeti", "pos": "AML", "grp": "IV", "subj": "Matemat", "plan": 20, "fakt": 20, "note": ""}, {"id": "t57", "name": "Emanuela Hoxha", "pos": "AML", "grp": "IV", "subj": "Kimi", "plan": 20, "fakt": 20, "note": ""}, {"id": "t58", "name": "Gjuziana Hoxha", "pos": "AML", "grp": "IV", "subj": "Kimi", "plan": 20, "fakt": 20, "note": ""}, {"id": "t59", "name": "Beliza Tomçini", "pos": "AML", "grp": "IV", "subj": "Anglisht", "plan": 20, "fakt": 20, "note": ""}, {"id": "t60", "name": "Belina Nezha", "pos": "M.Ndihm", "grp": "IV", "subj": "Gju - Let", "plan": null, "fakt": null, "note": ""}, {"id": "t61", "name": "Ervin Lleshi", "pos": "AML", "grp": "IV", "subj": "Ed. Fizik", "plan": 21, "fakt": 21, "note": ""}, {"id": "t62", "name": "Alba Saraçi", "pos": "P.Socia", "grp": "IV", "subj": "", "plan": null, "fakt": null, "note": ""}, {"id": "t63", "name": "Dalip Murrja", "pos": "Ofi. Sig", "grp": "IV", "subj": "", "plan": null, "fakt": null, "note": ""}, {"id": "t64", "name": "Aleksandër Bana", "pos": "Ofi. Sig", "grp": "IV", "subj": "", "plan": null, "fakt": null, "note": ""}, {"id": "t65", "name": "Meribane Islami", "pos": "Psikolog", "grp": "IV", "subj": "", "plan": null, "fakt": null, "note": ""}], "subs": [{"id": "s1", "name": "Enada Hoda", "pos": "AML", "grp": "IV", "subj": "Shk Soc", "plan": null, "fakt": null, "note": ""}, {"id": "s2", "name": "Artenisa Colja", "pos": "Praktikan", "grp": "IV", "subj": "Gju - Let", "plan": null, "fakt": null, "note": ""}], "sek": [{"id": "k1", "name": "Mimoza Roçi", "pos": "Sekretare"}], "san": [{"id": "n1", "name": "Kumrie Nesimi", "pos": "Sanitare"}, {"id": "n2", "name": "Fatmira Kadriu", "pos": "Sanitare"}, {"id": "n3", "name": "Laureta Bobi", "pos": "Sanitare"}, {"id": "n4", "name": "Mimoza Fishta", "pos": "Sanitare"}, {"id": "n5", "name": "Xhevrie Bellova", "pos": "Sanitare"}, {"id": "n6", "name": "Hatije Hoxha", "pos": "Sanitare"}, {"id": "n7", "name": "Suzana Bajraktari", "pos": "Sanitare"}, {"id": "n8", "name": "Blerina Kadriu", "pos": "Sanitare"}, {"id": "n9", "name": "Selami Kullaku", "pos": "Roje"}, {"id": "n10", "name": "Artan Tomçini", "pos": "Roje"}, {"id": "n11", "name": "Fari Elezi", "pos": "Roje"}], "holidays": [{"date": "2026-09-07", "name": "Ditë kompensuese për Nënë Terezën (5.09 bie e shtunë)"}, {"date": "2026-11-23", "name": "Dita e Alfabetit (22.11 bie e diel, kompensohet e hëna)"}, {"date": "2026-11-30", "name": "Ditë kompensuese për Pavarësinë (28.11 bie e shtunë)"}, {"date": "2026-12-01", "name": "Ditë kompensuese për Çlirimin (29.11 bie e diel)"}, {"date": "2026-12-08", "name": "Dita Kombëtare e Rinisë"}, {"date": "2026-12-25", "name": "Krishtlindjet"}, {"date": "2027-01-01", "name": "Viti i Ri"}, {"date": "2027-01-04", "name": "Ditë kompensuese për Vitin e Ri (2.01 bie e shtunë)"}, {"date": "2027-03-09", "name": "Fitër Bajrami"}, {"date": "2027-03-15", "name": "Ditë kompensuese për Ditën e Verës (14.03 bie e diel)"}, {"date": "2027-03-22", "name": "Dita e Novruzit"}, {"date": "2027-03-29", "name": "Ditë kompensuese për Pashkët katolike (28.03 bie e diel)"}, {"date": "2027-05-03", "name": "Ditë kompensuese për Një Majin (1.05 bie e shtunë)"}, {"date": "2027-05-04", "name": "Ditë kompensuese për Pashkët ortodokse (2.05 bie e diel)"}], "breaks": [{"to": "2027-01-04", "name": "Pushime shkollore", "from": "2026-12-24"}]};
+const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABNcAAACSCAMAAABR79zaAAADAFBMVEUAAAAAADMAAGYAAJkAAMwAAP8AKwAAKzMAK2YAK5kAK8wAK/8AVQAAVTMAVWYAVZkAVcwAVf8AgAAAgDMAgGYAgJkAgMwAgP8AqgAAqjMAqmYAqpkAqswAqv8A1QAA1TMA1WYA1ZkA1cwA1f8A/wAA/zMA/2YA/5kA/8wA//8zAAAzADMzAGYzAJkzAMwzAP8zKwAzKzMzK2YzK5kzK8wzK/8zVQAzVTMzVWYzVZkzVcwzVf8zgAAzgDMzgGYzgJkzgMwzgP8zqgAzqjMzqmYzqpkzqswzqv8z1QAz1TMz1WYz1Zkz1cwz1f8z/wAz/zMz/2Yz/5kz/8wz//9mAABmADNmAGZmAJlmAMxmAP9mKwBmKzNmK2ZmK5lmK8xmK/9mVQBmVTNmVWZmVZlmVcxmVf9mgABmgDNmgGZmgJlmgMxmgP9mqgBmqjNmqmZmqplmqsxmqv9m1QBm1TNm1WZm1Zlm1cxm1f9m/wBm/zNm/2Zm/5lm/8xm//+ZAACZADOZAGaZAJmZAMyZAP+ZKwCZKzOZK2aZK5mZK8yZK/+ZVQCZVTOZVWaZVZmZVcyZVf+ZgACZgDOZgGaZgJmZgMyZgP+ZqgCZqjOZqmaZqpmZqsyZqv+Z1QCZ1TOZ1WaZ1ZmZ1cyZ1f+Z/wCZ/zOZ/2aZ/5mZ/8yZ///MAADMADPMAGbMAJnMAMzMAP/MKwDMKzPMK2bMK5nMK8zMK//MVQDMVTPMVWbMVZnMVczMVf/MgADMgDPMgGbMgJnMgMzMgP/MqgDMqjPMqmbMqpnMqszMqv/M1QDM1TPM1WbM1ZnM1czM1f/M/wDM/zPM/2bM/5nM/8zM////AAD/ADP/AGb/AJn/AMz/AP//KwD/KzP/K2b/K5n/K8z/K///VQD/VTP/VWb/VZn/Vcz/Vf//gAD/gDP/gGb/gJn/gMz/gP//qgD/qjP/qmb/qpn/qsz/qv//1QD/1TP/1Wb/1Zn/1cz/1f///wD//zP//2b//5n//8z///8AAAAAAAAAAAAAAADZ9vIoAAAA/XRSTlP///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8A9k80AwAAAAFiS0dEAIgFHUgAAAAMY21QUEpDbXAwNzEyAAAAA0gAc7wAABgLSURBVHhe7V25YuO4lqUS6V/sxOyE/peZxHgJncyXzCRWRCfd/2ImTSeufyknxWTOvVgISpQpFykWlwN3eeECXBxAp+8GIKlZiAARIALrQiBZV3fYGyJABIhATV7jJCACRGBtCJDX1jaiU/cnN6OX/H3qTrC9lSFAXlvZgE7dnSq5Qamm7gXbWxkC5LWVDejU3akSU41cTFJO3Qu2tzIEyGsrG9CpuwNeG7tJk1BfGxvTrdVHXtvaiI/c35K8NjKirG4EBMhrI4C45Sq+q69Vxyzt0fBy2qFbnlGj9J28NgqM263ke7xWpUmSmh4zk3bodqfTWD0nr42F5Ebr+Rav5fcZoqcZ9bWNTpbpuk1emw7rVbb0DV6r0tQk6eGtDwfqa30I8X4fAuS1PoR4/0sErue1AhGGzPQpa2iMeR6cc0MRIK8NRXDj718dD82SDGlpadqPF/W1foz4xNcIkNc4QwYhcKW+9jPdqap2zXzLmb82aEj48nXzjDgRgYsIXMdrr/vUutWu4TXaoZxvQxG4Zp4NbYPvrxiB63jNJIViUFwz32iHrni+TNS1a+bZRKKwmSUicB2vSXoHEtfq6pqUW/LaEifCvGQmr81rPBYnzVW8Jovj6+KYJsak/Ws/ud5gcbNgdgKT12Y3JMsS6Jp4aH7vIgEF9Lb+ZfLU15Y1BeYoLXltjqOyIJmu0NeqZC9G6FFcbMdk39s5k7z2PsMHiMBXCJDXOD8GIXAFr5ksTTMsDE2SXWqy5LOvPeprfQjxfh8C5LU+hHj/SwSq5LEPofQ+MUmWfByTJ4kf9BqizF/rQ5T3+xAgr/UhxPs9vHYFTyUmNXd1iu9JkfWuOGD+GufcUATIa0MR3Pj7V9ihxV6M0AzL3rOnpDBX8Fp/zHTjqLP7PQiQ1zhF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";
+
+const MONTHS_UP  = ['JANAR','SHKURT','MARS','PRILL','MAJ','QERSHOR','KORRIK','GUSHT','SHTATOR','TETOR','NËNTOR','DHJETOR'];
+const MONTHS_CAP = ['Janar','Shkurt','Mars','Prill','Maj','Qershor','Korrik','Gusht','Shtator','Tetor','Nëntor','Dhjetor'];
+const DAYN = ['E Diel','E Hene','E Marte','E Merkure','E Enjte','E Premte','E Shtune']; // sipas getUTCDay()
+const STORE_KEY = 'listeprezenca-v1';
+
+function freshState(){
+  return {
+    v:1,
+    set:{
+      office:'ZYRA VENDORE ARSIMORE  DIBËR',
+      schoolName:'GJIMNAZI   "SAID NAJDENI"',
+      students:'1093',
+      level:'ARSIMI I MESËM I LARTË',
+      letterhead:['MINISTRIA E ARSIMIT','AGJENCIA KOMBËTARE E ARSIMIT PARAUNIVERSITAR','DREJTORIA RAJONALE E ARSIMIT PARAUNIVERSITAR DURRËS','ZYRA VENDORE E ARSIMIT PARAUNIVERSITAR DIBËR','GJIMNAZI “SAID NAJDENI”  PESHKOPI'].join('\n'),
+      address:'Rruga “Kongresi i Dibrës”',
+      email:'snajdeni@yahoo.com',
+      city:'Peshkopi',
+      director:'Shefki ÇORJA',
+      directorTitleShk:'DREJTOR I SHKOLLËS',
+      directorTitleSk:'DREJTORI',
+      directorTitleMes:'Drejtori i shkollës',
+      supportTitle:'DREJTOR I SHËRBIMEVE MBËSHTETËSE',
+      supportName:'Malbora LALA',
+      addressee:'ZVAP  DIBËR',
+      finAddressee:'BASHKISË  DIBËR ( ZYRËS SË FINANCËS) PËR PAGESË',
+      shkText:'Në mbështetje të Ligjit 69/2012 datë 21.06.2012 “Për sistemin arsimor parauniversitar në Republikën e Shqipërisë”, i ndryshuar, Ligjit Nr.7961 dt.12.07.1995 “Kodi i Punës i Republikës së Shqipërisë”, i ndryshuar, Udhëzimit Nr. 30 datë 12.09.2018 “Për numrin e nxënësve në klasë dhe normat e punës mësimore në institucionet e arsimit parauniversitar”, referuar nenit 3, 13, 14, të “Normave tekniko-profesionale dhe metodologjike të shërbimit arkivor në Republikën e Shqipërisë”, bazuar në ditët e prezencës së punonjësit mësimor në punë  ju dërgojmë për protokollim/verifikim listëprezencën e muajit {muaji} {viti}.',
+      skNote:'Shënim:  Lz është leja e zakonshme, Fz është festë zyrtare, R është raport.',
+      std:22
+    },
+    staff:{
+      teachers: DEFAULTS.teachers, subs: DEFAULTS.subs, sek: DEFAULTS.sek, san: DEFAULTS.san
+    },
+    holidays: DEFAULTS.holidays.map(h=>({...h})),
+    breaks: DEFAULTS.breaks.map(b=>({...b})),
+    months:{},
+    ui:{ y:null, m:null, zoom:'fit' }
+  };
+}
+let S;
+function load(){
+  try{ const raw=localStorage.getItem(STORE_KEY); if(raw){ const o=JSON.parse(raw); if(o&&o.v===1){ const f=freshState(); S={...f,...o,set:{...f.set,...o.set},staff:{...f.staff,...o.staff},ui:{...f.ui,...o.ui}}; return; } } }catch(e){}
+  S=freshState();
+}
+let saveTimer=null;
+function save(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>{ const js=JSON.stringify(S); try{ localStorage.setItem(STORE_KEY,js); }catch(e){} cloudPush(js); },150); }
+
+/* ------------------------------------------------------------------ */
+/*  NDIHMËSE                                                           */
+/* ------------------------------------------------------------------ */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+const dim=(y,m)=>new Date(Date.UTC(y,m+1,0)).getUTCDate();
+const dow=(y,m,d)=>new Date(Date.UTC(y,m,d)).getUTCDay();
+const mkey=(y,m)=>`${y}-${pad(m+1)}`;
+const uid=()=>'x'+Math.random().toString(36).slice(2,8);
+function curMonth(){ const k=mkey(S.ui.y,S.ui.m); return S.months[k]||(S.months[k]={cells:{},fakt:{},note:{},std:''}); }
+function stdDays(){ const v=curMonth().std; return (v===''||v==null||isNaN(+v))?(+S.set.std||22):+v; }
+
+/* kodi automatik i një dite (si formula në Excel) */
+function autoCode(y,m,d,kind){
+  const w=dow(y,m,d); if(w===0||w===6) return 'P';
+  const k=iso(y,m,d);
+  if(S.holidays.some(h=>h.date===k)) return 'Fz';
+  if(S.breaks.some(b=>b.from&&b.to&&k>=b.from&&k<=b.to)) return 'P';
+  return kind==='mes'?'Dp':'+';
+}
+function codeOf(id,d,kind){
+  const mo=curMonth(); const o=mo.cells[id]&&mo.cells[id][d];
+  return o||autoCode(S.ui.y,S.ui.m,d,kind);
+}
+function deducted(id,kind,n){ // ditë të zbritura: R dhe M vetëm kur bien në ditë pune; Lz nuk zbritet kurrë
+  const {y,m}=S.ui; let c=0;
+  for(let d=1;d<=n;d++){ const k=codeOf(id,d,kind);
+    if((k==='R'||k==='M')&&['Dp','+'].includes(autoCode(y,m,d,kind))) c++; }
+  return c;
+}
+function countCode(id,code,kind,n){ let c=0; for(let d=1;d<=n;d++) if(codeOf(id,d,kind)===code) c++; return c; }
+
+/* ------------------------------------------------------------------ */
+/*  RENDERIMI I DOKUMENTEVE                                            */
+/* ------------------------------------------------------------------ */
+function letterhead(){
+  const lines=S.set.letterhead.split('\n').map(esc).join('<br>');
+  return `<div class="lh"><img src="${LOGO}" alt="">${lines}</div>
+  <div class="lh2"><span>Adresa: ${esc(S.set.address)}</span><a>E-mail: ${esc(S.set.email)}</a></div>`;
+}
+
+function docShkresa(){
+  const {y,m}=S.ui, s=S.set;
+  const text=s.shkText.replace(/\{muaji\}/g,MONTHS_CAP[m].toLowerCase()).replace(/\{viti\}/g,y);
+  return `<div class="sheet port" data-doc="shk">
+    ${letterhead()}
+    <div class="sh-sp"></div>
+    <div class="sh-line"><span>Nr. ____ Prot.</span><span>${esc(s.city)} , më ____.____.${y}</span></div>
+    <div class="sh-sp"></div>
+    <div class="sh-b">Lënda: Dërgohet listëprezenca e muajit ${MONTHS_CAP[m]} ${y}</div>
+    <div class="sh-sp"></div>
+    <div class="sh-b" style="font-style:italic">Drejtuar: ${esc(s.addressee)}</div>
+    <p class="sh-p">${esc(text)}</p>
+    <div style="height:38mm"></div>
+    <div class="sh-sign">${esc(s.directorTitleShk)}</div>
+    <div style="height:6mm"></div>
+    <div class="sh-sign">${esc(s.director)}</div>
+  </div>`;
+}
+
+function cellHtml(id,d,kind,cls){
+  const c=codeOf(id,d,kind);
+  const ov=curMonth().cells[id]&&curMonth().cells[id][d];
+  return `<td class="${cls} clk${ov?' c-'+ov:''}" data-cell="${id}|${d}|${kind}">${esc(c)}</td>`;
+}
+function editVal(kind,p){ // vlera efektive Fakt / Shënime për muajin
+  const mo=curMonth();
+  if(kind==='fakt') return (p.id in mo.fakt)?mo.fakt[p.id]:p.fakt;
+  return (p.id in mo.note)?mo.note[p.id]:p.note;
+}
+
+function mesRows(list,n,startNr){
+  const std=stdDays();
+  return list.map((p,i)=>{
+    const raport=countCode(p.id,'R','mes',n);
+    const pune=Math.max(0,std-deducted(p.id,'mes',n));
+    const plan=p.plan==null||p.plan===''?null:+p.plan;
+    const fk=editVal('fakt',p); const fakt=fk==null||fk===''?null:+fk;
+    const diff=(fakt||0)-(plan||0);
+    let days=''; for(let d=1;d<=n;d++) days+=cellHtml(p.id,d,'mes','dy');
+    return `<tr><td>${i+1}</td><td class="nm">${esc(p.name)}</td><td>${esc(p.pos)}</td><td>${esc(p.grp)}</td><td class="sj">${esc(p.subj)}</td>
+      <td>${plan??''}</td><td class="ed" contenteditable="true" data-ed="fakt|${p.id}">${fakt??''}</td><td>${diff?diff:''}</td>
+      <td class="b">${pune}</td><td class="b">${raport||''}</td>${days}
+      <td class="nt" contenteditable="true" data-ed="note|${p.id}">${esc(editVal('note',p)||'')}</td></tr>`;
+  }).join('');
+}
+function mesThead(n){
+  const {y,m}=S.ui;
+  let dn='',dd='';
+  for(let d=1;d<=n;d++){ dn+=`<th class="big">${d}</th>`; dd+=`<th class="dn"><span>${DAYN[dow(y,m,d)]}</span></th>`; }
+  return `<thead><tr class="spc"><td colspan="${n+11}"></td></tr>
+   <tr class="h1"><th rowspan="2">Nr.</th><th colspan="4" style="font-weight:700">DATAT→</th><th colspan="3" style="font-size:6.3pt;padding:0">Ngarkesa.Udh.30</th>
+     <th rowspan="2" class="vt"><span>Ditë&nbsp; pune</span></th><th rowspan="2" class="vt"><span>Ditë&nbsp; raport</span></th>${dn}<th rowspan="2">Shenime</th></tr>
+   <tr class="h2"><th class="it">Emri, mbiemri</th><th class="it">Pozicioni</th><th class="vt"><span>Grupi</span></th><th class="it" style="font-size:6pt;white-space:normal;line-height:2.6mm">Lënda që zhvillon</th>
+     <th class="vt"><span>Plan</span></th><th class="vt"><span>Fakt</span></th><th class="vt"><span>Ore +/-</span></th>${dd}</tr></thead>`;
+}
+function mesColgroup(n){
+  let c='<colgroup><col style="width:6mm"><col style="width:31mm"><col style="width:12mm"><col style="width:5.2mm"><col style="width:14mm"><col style="width:6mm"><col style="width:6mm"><col style="width:6mm"><col style="width:6.5mm"><col style="width:6.5mm">';
+  for(let d=1;d<=n;d++) c+='<col style="width:5.3mm">';
+  return c+'<col></colgroup>';
+}
+function docMes(){
+  const {y,m}=S.ui, n=dim(y,m), s=S.set;
+  const sp=s.schoolName+'        NR. NXËNËSVE  '+s.students;
+  const head=`<div class="mes-head">${esc(s.office)}\n${esc(sp)}\n${esc(s.level)}<div class="t">LISTËPREZENCA   1-${n} ${MONTHS_UP[m]} ${y}</div></div>`;
+  const main=`<table class="mes">${mesColgroup(n)}${mesThead(n)}<tbody>${mesRows(S.staff.teachers,n)}</tbody><tfoot><tr class="spc"><td colspan="${n+11}"></td></tr></tfoot></table>`;
+  let subs='';
+  if(S.staff.subs.length){
+    subs=`<div style="break-inside:avoid"><div class="mes-sub-title">Mësues  zëvendësues dhe praktikant</div>
+      <table class="mes">${mesColgroup(n)}${mesThead(n).replace('<thead>','<thead class="sub">')}<tbody>${mesRows(S.staff.subs,n)}</tbody><tfoot><tr class="spc"><td colspan="${n+11}"></td></tr></tfoot></table></div>`;
+  }
+  const legend=`<div class="mes-legend">Legjenda:<br>Dp - Ditë pune<br>P - Pushim<br>Fz - Festë zyrtare<br>R - Raport(ditet kur mesuesi eshte me raport)<br>Lz- Dite e lejes se zakonshme<br>M- Mungesë</div>`;
+  const sign=`<div class="mes-sign"><b>${esc(s.directorTitleMes)}</b>${esc(s.director)}</div>`;
+  return `<div class="sheet land" data-doc="mes">${head}${main}${subs}${legend}${sign}</div>`;
+}
+
+function docSk(doc,list,title){
+  const {y,m}=S.ui, n=dim(y,m), s=S.set, std=stdDays();
+  let th='';
+  for(let d=1;d<=n;d++) th+=`<th>${d}</th>`;
+  let col='<colgroup><col style="width:7mm"><col style="width:28mm"><col style="width:17mm">';
+  for(let d=1;d<=n;d++) col+='<col>'; col+='<col style="width:15mm"></colgroup>';
+  const rows=list.map((p,i)=>{
+    let days=''; for(let d=1;d<=n;d++) days+=cellHtml(p.id,d,'sk','dy');
+    const sum=Math.max(0,std-deducted(p.id,'sk',n));
+    return `<tr><td>${i+1}</td><td class="nm">${esc(p.name)}</td><td>${esc(p.pos)}</td>${days}<td class="sm">${sum}</td></tr>`;
+  }).join('');
+  return `<div class="sheet land2" data-doc="${doc}">
+    ${letterhead()}
+    <div class="sk-meta"><span>Nr______prot.</span><span>${esc(s.city)}, më  ___.____.${y}</span></div>
+    <div class="sk-sub"><div><b>LËNDA:</b><span>LISTËPREZENCA E PUNONJËSVE JOMËSIMORË PËR MUAJIN ${MONTHS_UP[m]} ${y}</span></div>
+      <div><b>DREJTUAR:</b><span>${esc(s.finAddressee)}</span></div></div>
+    <table class="sk">${col}<thead><tr><th>Nr</th><th>Emri Mbiemri</th><th>Pozicioni</th>${th}<th class="sd">SHUMA DITE</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="sk-note">${esc(s.skNote)}</div>
+    <div class="sk-sign"><div>${esc(s.directorTitleSk)}<br>${esc(s.director)}</div><div>${esc(s.supportTitle)}<br>${esc(s.supportName)}</div></div>
+  </div>`;
+}
+
+function renderDocs(){
+  const {y,m}=S.ui;
+  $('#zoomer').innerHTML=docShkresa()+docMes()+docSk('sek',S.staff.sek)+docSk('san',S.staff.san);
+  applyZoom();
+  // informacion mbi muajin
+  const k0=iso(y,m,1),k1=iso(y,m,dim(y,m));
+  const fz=S.holidays.filter(h=>h.date>=k0&&h.date<=k1).sort((a,b)=>a.date<b.date?-1:1);
+  const br=S.breaks.filter(b=>b.from<=k1&&b.to>=k0);
+  const lastH=S.holidays.reduce((a,h)=>h.date>a?h.date:a,'');
+  const fmt=k=>{const [yy,mm,dd]=k.split('-');return `${+dd} ${MONTHS_CAP[+mm-1].slice(0,3)}`;};
+  const stdVal=curMonth().std;
+  $('#docsInfo').innerHTML=`<div class="card">
+    <div class="row">
+      <div><b>${MONTHS_CAP[m]} ${y}</b> — ${dim(y,m)} ditë kalendarike</div>
+      <div class="ctrl"><label for="stdIn">Ditë pune standarde këtë muaj</label>
+        <input type="number" id="stdIn" min="0" max="31" style="width:70px" value="${stdVal===''||stdVal==null?'':stdVal}" placeholder="${S.set.std}"></div>
+      <span class="muted" style="font-size:13px">(bosh = ${S.set.std}, vlera e përgjithshme nga Cilësimet)</span>
+    </div>
+    <div class="chips" style="margin-top:8px">
+      ${fz.map(h=>`<span class="chip" title="${esc(h.name)}"><b>Fz</b> ${fmt(h.date)} · ${esc(h.name.replace(/\s*\(.*$/,''))}</span>`).join('')||'<span class="chip">Pa festa zyrtare këtë muaj</span>'}
+      ${br.map(b=>`<span class="chip"><b>P</b> ${fmt(b.from)} – ${fmt(b.to)} · ${esc(b.name||'Pushime')}</span>`).join('')}
+    </div>
+    ${lastH<k1?`<div class="warn">Kujdes: lista e festave mbaron më ${lastH?fmt(lastH)+' '+lastH.slice(0,4):'—'}. Për këtë muaj shto festat/pushimet në tabin “Festat &amp; pushimet”, përndryshe të gjitha ditët e punës dalin “Dp”.</div>`:''}
+    <div class="note" style="margin-top:8px">Në dokument: kliko një ditë për të vendosur <b>R</b> (raport) → <b>Lz</b> (leje) → <b>M</b> (mungesë) → përsëri automatik. Kliko mbi “Fakt” dhe “Shenime” për t’i shkruar. Për shumë ditë njëherësh përdor tabin “Mungesat”.</div>
+  </div>
+  <div class="docs-head"><h2>Dokumentet e muajit</h2>
+    <div class="row">
+      <button class="btn" id="btnXlsx2" onclick="exportXlsx()">Shkarko Excel</button>
+      <button class="btn" data-print="shk">Printo Shkresën</button>
+      <button class="btn" data-print="mes">Printo Mësuesit</button>
+      <button class="btn" data-print="sek">Printo Sekretaret</button>
+      <button class="btn" data-print="san">Printo Sanitaret</button>
+      <span class="ctrl"><label for="zoomSel">Zmadhimi</label><select id="zoomSel">
+        ${[['fit','Përshtat'],['1','100%'],['1.25','125%'],['1.5','150%']].map(([v,t])=>`<option value="${v}"${String(S.ui.zoom)===v?' selected':''}>${t}</option>`).join('')}</select></span>
+    </div></div>`;
+  $('#stdIn').addEventListener('change',e=>{ curMonth().std=e.target.value; save(); renderDocs(); });
+  $('#zoomSel').addEventListener('change',e=>{ S.ui.zoom=e.target.value; save(); applyZoom(); });
+  document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>doPrint(b.dataset.print));
+}
+function applyZoom(){
+  const z=$('#zoomer'), stage=$('#docsStage');
+  z.style.zoom='';
+  const wpx=297*96/25.4;
+  let f=S.ui.zoom==='fit'?Math.min(1.4,(stage.clientWidth-8)/wpx):+S.ui.zoom;
+  z.style.zoom=Math.max(.25,f);
+}
+window.addEventListener('resize',()=>{ if($('#panel-docs').hidden===false) applyZoom(); });
+
+/* ndërveprim në dokument */
+$('#zoomer').addEventListener('click',e=>{
+  const td=e.target.closest('[data-cell]'); if(!td) return;
+  const [id,d]=td.dataset.cell.split('|'); const mo=curMonth();
+  const cyc=['','R','Lz','M']; const cur=(mo.cells[id]&&mo.cells[id][d])||'';
+  const nx=cyc[(cyc.indexOf(cur)+1)%cyc.length];
+  mo.cells[id]=mo.cells[id]||{};
+  if(nx) mo.cells[id][d]=nx; else delete mo.cells[id][d];
+  save(); const sc=window.scrollY; renderDocs(); window.scrollTo(0,sc);
+});
+$('#zoomer').addEventListener('focusout',e=>{
+  const el=e.target.closest('[data-ed]'); if(!el) return;
+  const [k,id]=el.dataset.ed.split('|'); const mo=curMonth();
+  let v=el.textContent.trim();
+  if(k==='fakt'){ if(v!==''&&isNaN(+v.replace(',','.'))){ renderDocs(); return; } v=v===''?'':+v.replace(',','.'); mo.fakt[id]=v; }
+  else mo.note[id]=v;
+  save(); renderDocs();
+});
+$('#zoomer').addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.closest('[data-ed]')){ e.preventDefault(); e.target.blur(); } });
+
+function doPrint(which){
+  if(which) document.body.dataset.print=which; else delete document.body.dataset.print;
+  const done=()=>{ delete document.body.dataset.print; window.removeEventListener('afterprint',done); };
+  window.addEventListener('afterprint',done);
+  showTab('docs');
+  setTimeout(()=>window.print(),60);
+}
+
+/* ------------------------------------------------------------------ */
+/*  TAB: MUNGESAT                                                      */
+/* ------------------------------------------------------------------ */
+const ALL_GROUPS=()=>[['Mësuesit',S.staff.teachers,'mes'],['Zëvendësues / praktikantë',S.staff.subs,'mes'],['Sekretare',S.staff.sek,'sk'],['Sanitare / roje',S.staff.san,'sk']];
+function findPerson(id){ for(const [,l,k] of ALL_GROUPS()){ const p=l.find(x=>x.id===id); if(p) return [p,k]; } return [null,null]; }
+function absRuns(){
+  const {y,m}=S.ui, mo=curMonth(), out=[];
+  Object.keys(mo.cells).forEach(id=>{
+    const [p]=findPerson(id); if(!p) return;
+    const days=Object.keys(mo.cells[id]).map(Number).sort((a,b)=>a-b);
+    let run=null;
+    days.forEach(d=>{ const c=mo.cells[id][d];
+      if(run&&run.code===c&&run.to===d-1) run.to=d; else { run={id,p,code:c,from:d,to:d}; out.push(run); } });
+  });
+  return out.sort((a,b)=>a.p.name.localeCompare(b.p.name)||a.from-b.from);
+}
+function renderAbs(){
+  const {y,m}=S.ui, n=dim(y,m), el=$('#panel-abs');
+  const opts=ALL_GROUPS().map(([t,l])=>`<optgroup label="${t}">${l.map(p=>`<option value="${p.id}">${esc(p.name)}${p.pos?' — '+esc(p.pos):''}</option>`).join('')}</optgroup>`).join('');
+  const runs=absRuns();
+  el.innerHTML=`<div class="card"><h2>Shto mungesë / raport / leje — ${MONTHS_CAP[m]} ${y}</h2>
+    <div class="grid2">
+      <div class="field"><label>Punonjësi</label><select id="aP">${opts}</select></div>
+      <div class="field"><label>Kodi</label><select id="aC"><option value="R">R — Raport</option><option value="Lz">Lz — Leje e zakonshme</option><option value="M">M — Mungesë</option></select></div>
+      <div class="field"><label>Nga data</label><input type="date" id="aF" min="${iso(y,m,1)}" max="${iso(y,m,n)}" value="${iso(y,m,1)}"></div>
+      <div class="field"><label>Deri më datë</label><input type="date" id="aT" min="${iso(y,m,1)}" max="${iso(y,m,n)}" value="${iso(y,m,1)}"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label><input type="checkbox" id="aW"> vetëm ditët e punës (kalo fundjavat, festat dhe pushimet)</label>
+      <button class="btn primary" id="aAdd">Shto</button>
+      <button class="btn" id="aClr">Hiq kodet në këtë interval</button>
+    </div>
+    <p class="muted" style="font-size:13px;margin:8px 0 0">Raporti (R) zakonisht shënohet çdo ditë kalendarike; leja (Lz) zakonisht vetëm ditët e punës. “Ditë pune” = standarde − R − M. R dhe M zbriten vetëm kur bien në ditë pune; Lz (leje e zakonshme) nuk zbritet nga ditët e punës.</p>
+  </div>
+  <div class="card"><h2>Mungesat e këtij muaji</h2>
+    ${runs.length?`<ul class="abs-list">${runs.map(r=>`<li><span class="c code-${r.code}">${r.code}</span><span style="flex:1">${esc(r.p.name)}</span>
+      <span class="muted">${r.from===r.to?r.from:r.from+' – '+r.to} ${MONTHS_CAP[m]} (${r.to-r.from+1} ditë)</span>
+      <button class="btn sm danger" data-del="${r.id}|${r.from}|${r.to}">Hiq</button></li>`).join('')}</ul>`:'<p class="muted">Asnjë mungesë e regjistruar — të gjithë dalin me kodet automatike.</p>'}
+  </div>`;
+  const rng=()=>{ const f=+$('#aF').value.slice(8,10), t=+$('#aT').value.slice(8,10); return [Math.min(f,t),Math.max(f,t)]; };
+  $('#aC').onchange=()=>{ $('#aW').checked=$('#aC').value!=='R'; };
+  $('#aW').checked=false;
+  $('#aAdd').onclick=()=>{
+    const id=$('#aP').value, code=$('#aC').value, [f,t]=rng(); const [p,kind]=findPerson(id); if(!p||!f||!t) return;
+    const mo=curMonth(); mo.cells[id]=mo.cells[id]||{};
+    for(let d=f;d<=t;d++){ if($('#aW').checked&&!['Dp','+'].includes(autoCode(y,m,d,kind))) continue; mo.cells[id][d]=code; }
+    save(); renderAbs();
+  };
+  $('#aClr').onclick=()=>{ const id=$('#aP').value,[f,t]=rng(),mo=curMonth(); if(!mo.cells[id]) return; for(let d=f;d<=t;d++) delete mo.cells[id][d]; save(); renderAbs(); };
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ const [id,f,t]=b.dataset.del.split('|').map((v,i)=>i?+v:v); const mo=curMonth(); for(let d=f;d<=t;d++) delete mo.cells[id][d]; save(); renderAbs(); });
+}
+
+/* ------------------------------------------------------------------ */
+/*  TAB: STAFI                                                         */
+/* ------------------------------------------------------------------ */
+let staffSub='teachers';
+function renderStaff(){
+  const el=$('#panel-staff');
+  const subs=[['teachers','Mësuesit'],['subs','Zëvendësues / praktikantë'],['sek','Sekretare'],['san','Sanitare / roje']];
+  const full=staffSub==='teachers'||staffSub==='subs';
+  const list=S.staff[staffSub];
+  const head=full?'<th>Nr</th><th>Emri, mbiemri</th><th>Pozicioni</th><th>Grupi</th><th>Lënda</th><th>Plan</th><th>Fakt</th><th>Shënime (çdo muaj)</th><th></th>'
+                 :'<th>Nr</th><th>Emri Mbiemri</th><th>Pozicioni</th><th></th>';
+  const inp=(i,k,w)=>`<input type="text" data-i="${i}" data-k="${k}" value="${esc(list[i][k]??'')}" ${w?`style="width:${w}"`:''}>`;
+  const rows=list.map((p,i)=>`<tr><td class="num">${i+1}</td><td>${inp(i,'name')}</td><td>${inp(i,'pos','90px')}</td>
+    ${full?`<td>${inp(i,'grp','50px')}</td><td>${inp(i,'subj','100px')}</td><td>${inp(i,'plan','55px')}</td><td>${inp(i,'fakt','55px')}</td><td>${inp(i,'note')}</td>`:''}
+    <td style="white-space:nowrap"><button class="btn sm" data-mv="${i}|-1" title="Lart">↑</button> <button class="btn sm" data-mv="${i}|1" title="Poshtë">↓</button> <button class="btn sm danger" data-rm="${i}">✕</button></td></tr>`).join('');
+  el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between">
+      <div class="chips">${subs.map(([k,t])=>`<button class="btn sm${k===staffSub?' primary':''}" data-sub="${k}">${t} (${S.staff[k].length})</button>`).join('')}</div>
+      <button class="btn primary" id="stAdd">+ Shto rresht</button></div>
+    <p class="muted" style="font-size:13px">Këtu ruhet lista bazë (si “Shablloni” në Excel). Ndryshimet vlejnë për të gjithë muajt. “Fakt” dhe “Shënime” mund të ndryshohen edhe vetëm për një muaj, direkt në dokument. Numrat e rendit vendosen vetë.</p>
+    <div class="tbl-scroll"><table class="ed"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  el.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{ staffSub=b.dataset.sub; renderStaff(); });
+  el.querySelectorAll('input[data-k]').forEach(i=>i.oninput=()=>{
+    const p=list[+i.dataset.i], k=i.dataset.k; let v=i.value;
+    if(k==='plan'||k==='fakt') v=v.trim()===''?null:(isNaN(+v.replace(',','.'))?p[k]:+v.replace(',','.'));
+    p[k]=v; save(); });
+  el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.rm; if(confirm(`Të hiqet "${list[i].name}"?`)){ list.splice(i,1); save(); renderStaff(); } });
+  el.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{ const [i,d]=b.dataset.mv.split('|').map(Number); const j=i+d; if(j<0||j>=list.length) return; [list[i],list[j]]=[list[j],list[i]]; save(); renderStaff(); });
+  $('#stAdd').onclick=()=>{ const o=full?{id:uid(),name:'',pos:'AML',grp:'',subj:'',plan:null,fakt:null,note:''}:{id:uid(),name:'',pos:staffSub==='sek'?'Sekretare':'Sanitare'}; list.push(o); save(); renderStaff(); const t=el.querySelector('.tbl-scroll'); t.scrollTop=t.scrollHeight; };
+}
+
+/* ------------------------------------------------------------------ */
+/*  TAB: FESTAT & PUSHIMET                                             */
+/* ------------------------------------------------------------------ */
+function renderHol(){
+  const el=$('#panel-hol');
+  S.holidays.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+  el.innerHTML=`<div class="card"><h2>Festat zyrtare (marrin “Fz”)</h2>
+    <p class="muted" style="font-size:13px">Shkruaj vetëm ditën kur njerëzit nuk punojnë: nëse festa bie e shtunë ose e diel, shkruaj ditën kompensuese (p.sh. e hëna), jo vetë festën. Ditët e shtuna/diela dalin automatikisht “P”.</p>
+    <div class="tbl-scroll" style="max-height:50vh"><table class="ed"><thead><tr><th style="width:150px">Data</th><th>Festa</th><th></th></tr></thead><tbody>
+    ${S.holidays.map((h,i)=>`<tr><td><input type="date" data-h="${i}|date" value="${h.date}"></td><td><input type="text" data-h="${i}|name" value="${esc(h.name)}"></td><td><button class="btn sm danger" data-hr="${i}">✕</button></td></tr>`).join('')}
+    </tbody></table></div><div style="margin-top:8px"><button class="btn" id="hAdd">+ Shto festë</button></div></div>
+  <div class="card"><h2>Pushime shkollore (marrin “P”)</h2>
+    <p class="muted" style="font-size:13px">Data e parë dhe e fundit; ditët ndërmjet dalin “P”. Festa zyrtare ka përparësi (Fz). Për një ditë të vetme shkruaj të njëjtën datë në të dyja.</p>
+    <table class="ed"><thead><tr><th style="width:150px">Nga data</th><th style="width:150px">Deri në datën</th><th>Përshkrimi</th><th></th></tr></thead><tbody>
+    ${S.breaks.map((b,i)=>`<tr><td><input type="date" data-b="${i}|from" value="${b.from}"></td><td><input type="date" data-b="${i}|to" value="${b.to}"></td><td><input type="text" data-b="${i}|name" value="${esc(b.name||'')}"></td><td><button class="btn sm danger" data-br="${i}">✕</button></td></tr>`).join('')}
+    </tbody></table><div style="margin-top:8px"><button class="btn" id="bAdd">+ Shto pushim</button></div></div>`;
+  el.querySelectorAll('[data-h]').forEach(i=>i.onchange=()=>{ const [n,k]=i.dataset.h.split('|'); S.holidays[+n][k]=i.value; save(); if(k==='date') renderHol(); });
+  el.querySelectorAll('[data-b]').forEach(i=>i.onchange=()=>{ const [n,k]=i.dataset.b.split('|'); S.breaks[+n][k]=i.value; save(); });
+  el.querySelectorAll('[data-hr]').forEach(b=>b.onclick=()=>{ S.holidays.splice(+b.dataset.hr,1); save(); renderHol(); });
+  el.querySelectorAll('[data-br]').forEach(b=>b.onclick=()=>{ S.breaks.splice(+b.dataset.br,1); save(); renderHol(); });
+  $('#hAdd').onclick=()=>{ S.holidays.push({date:iso(S.ui.y,S.ui.m,1),name:''}); save(); renderHol(); };
+  $('#bAdd').onclick=()=>{ S.breaks.push({from:iso(S.ui.y,S.ui.m,1),to:iso(S.ui.y,S.ui.m,1),name:'Pushime shkollore'}); save(); renderHol(); };
+}
+
+/* ------------------------------------------------------------------ */
+/*  TAB: CILËSIMET                                                     */
+/* ------------------------------------------------------------------ */
+function renderSet(){
+  const el=$('#panel-set'), s=S.set;
+  const F=[['office','Zyra (kreu i listës së mësuesve)'],['schoolName','Emri i shkollës (kreu)'],['students','Nr. nxënësve'],['level','Niveli arsimor'],
+    ['address','Adresa'],['email','E-mail'],['city','Qyteti (për datën)'],['director','Drejtori'],['directorTitleShk','Titulli i drejtorit — shkresa'],
+    ['directorTitleSk','Titulli i drejtorit — sekretare/sanitare'],['directorTitleMes','Titulli i drejtorit — lista e mësuesve'],['supportTitle','Titulli i nënshkruesit të dytë'],['supportName','Emri i nënshkruesit të dytë'],
+    ['addressee','Drejtuar (shkresa)'],['finAddressee','Drejtuar (sekretare/sanitare)'],['std','Ditë pune standarde në muaj (e përgjithshme)']];
+  el.innerHTML=`<div class="card"><h2>Të dhënat e shkollës</h2><div class="grid2">
+    ${F.map(([k,t])=>`<div class="field"><label>${t}</label><input type="${k==='std'?'number':'text'}" data-s="${k}" value="${esc(s[k])}"></div>`).join('')}
+    </div>
+    <div class="field" style="margin-top:10px"><label>Kreu zyrtar (një rresht për secilën, nën stemë)</label><textarea rows="5" data-s="letterhead">${esc(s.letterhead)}</textarea></div>
+    <div class="field" style="margin-top:10px"><label>Teksti i shkresës — përdor {muaji} dhe {viti}</label><textarea rows="7" data-s="shkText">${esc(s.shkText)}</textarea></div>
+    <div class="field" style="margin-top:10px"><label>Shënimi nën tabelë (sekretare/sanitare)</label><input type="text" data-s="skNote" value="${esc(s.skNote)}"></div>
+  </div>
+  <div class="card"><h2>Kopje e të dhënave</h2>
+    <p class="muted" style="font-size:13px">Të dhënat ruhen në shfletuesin tënd (vetëm në këtë kompjuter). Për t’i kaluar në një kompjuter tjetër, ose si kopje rezervë, shkarkoji si skedar dhe ngarkoji aty ku do.</p>
+    <div class="row"><button class="btn" id="dExp">Shkarko kopjen (.json)</button>
+      <label class="btn" style="cursor:pointer">Ngarko kopje<input type="file" id="dImp" accept=".json,application/json" hidden></label>
+      <button class="btn danger" id="dRst">Rikthe të dhënat fillestare</button></div></div>`;
+  el.querySelectorAll('[data-s]').forEach(i=>i.oninput=()=>{ const k=i.dataset.s; S.set[k]=k==='std'?(+i.value||22):i.value; save(); if(k==='schoolName') $('#schoolName').textContent=S.set.schoolName.replace(/\s+/g,' '); });
+  el.querySelectorAll('[data-sc]').forEach(i=>i.onchange=()=>{ S.set[i.dataset.sc]=i.checked; save(); });
+  $('#dExp').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'})); a.download=`listeprezenca-kopje-${new Date().toISOString().slice(0,10)}.json`; a.click(); };
+  $('#dImp').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const o=JSON.parse(await f.text()); if(o.v!==1) throw 0; if(!confirm('Kjo zëvendëson të gjitha të dhënat aktuale. Vazhdon?')) return; localStorage.setItem(STORE_KEY,JSON.stringify(o)); load(); init(); save(); }catch(_){ alert('Skedari nuk është kopje e vlefshme.'); } };
+  $('#dRst').onclick=()=>{ if(confirm('Të rikthehen të dhënat fillestare? Çdo ndryshim (staf, festa, mungesa) humbet.')){ try{localStorage.removeItem(STORE_KEY);}catch(_){} load(); init(); save(); } };
+}
+
+/* ------------------------------------------------------------------ */
+/*  TABS / INIT                                                        */
+/* ------------------------------------------------------------------ */
+const TABS=[['docs','Dokumentet',renderDocs],['abs','Mungesat',renderAbs],['staff','Stafi',renderStaff],['hol','Festat & pushimet',renderHol],['set','Cilësimet',renderSet]];
+let curTab='docs';
+function showTab(t){
+  curTab=t;
+  TABS.forEach(([k,,fn])=>{ const p=$('#panel-'+k); p.hidden=k!==t; });
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  TABS.find(x=>x[0]===t)[2]();
+}
+function init(){
+  const now=new Date();
+  if(S.ui.y==null){ S.ui.y=now.getFullYear(); S.ui.m=now.getMonth(); }
+  $('#selMonth').innerHTML=MONTHS_CAP.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+  const yrs=[]; for(let y=2025;y<=2035;y++) yrs.push(y);
+  $('#selYear').innerHTML=yrs.map(y=>`<option>${y}</option>`).join('');
+  $('#selMonth').value=S.ui.m; $('#selYear').value=S.ui.y;
+  $('#schoolName').textContent=S.set.schoolName.replace(/\s+/g,' ');
+  $('#tabs').innerHTML=TABS.map(([k,t])=>`<button class="tab" role="tab" data-t="${k}">${t}</button>`).join('');
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+  showTab(curTab);
+}
+$('#selMonth').onchange=e=>{ S.ui.m=+e.target.value; save(); showTab(curTab); };
+$('#selYear').onchange=e=>{ S.ui.y=+e.target.value; save(); showTab(curTab); };
+$('#btnPrintAll').onclick=()=>doPrint(null);
+$('#btnXlsx').onclick=()=>exportXlsx();
+/* ------------------------------------------------------------------ */
+/*  EKSPORT NË EXCEL (ExcelJS, ngarkohet vetëm kur shtypet butoni)     */
+/* ------------------------------------------------------------------ */
+function loadScript(u){ return new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=u; s.onload=ok; s.onerror=()=>no(new Error(u)); document.head.appendChild(s); }); }
+async function needExcelJS(){
+  if(window.ExcelJS) return;
+  try{ await loadScript('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'); }
+  catch(e){ await loadScript('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js'); }
+}
+async function exportXlsx(){
+  const btn=$('#btnXlsx'); const old=btn.textContent; btn.textContent='Duke përgatitur…'; btn.disabled=true;
+  try{
+    await needExcelJS();
+    const wb=buildWorkbook();
+    const buf=await wb.xlsx.writeBuffer();
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    a.download=`Listeprezenca-${MONTHS_CAP[S.ui.m]}-${S.ui.y}.xlsx`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  }catch(e){ alert('Nuk u arrit të krijohej Excel-i (duhet internet për herën e parë). '+e.message); }
+  btn.textContent=old; btn.disabled=false;
+}
+/* ====== POZICIONI I STEMËS NË EXCEL — ndrysho vetëm këto 4 numra ======
+   LOGO_X  : zhvendosje horizontale në piksel (+ djathtas, − majtas), nga qendra e faqes
+   LOGO_Y  : zhvendosje vertikale në piksel nga maja (+ poshtë, − lart)
+   LOGO_W  : gjerësia e stemës në piksel (lartësia llogaritet vetë)
+   Shkresa ka vlera të veçanta nga sekretaret/sanitaret.                          */
+const LOGO_SHKRESA={x:48,y:0,w:470};
+const LOGO_LISTAT ={x:-11,y:1,w:470};
+/* ================================================================== */
+function logoPlace(widths,cfg){ // vendos stemën në qendër të gjerësisë së kolonave
+  const px=w=>Math.round(w*7+5), total=widths.reduce((a,w)=>a+px(w),0);
+  let left=Math.max(0,(total-cfg.w)/2+cfg.x), col=0;
+  while(col<widths.length-1 && left>=px(widths[col])){ left-=px(widths[col]); col++; }
+  return {tl:{col:col+left/px(widths[col]),row:cfg.y/20},ext:{width:cfg.w,height:Math.round(cfg.w*146/1239)}};
+}
+function colL(n){ let s=''; while(n>0){ const r=(n-1)%26; s=String.fromCharCode(65+r)+s; n=Math.floor((n-1)/26); } return s; }
+function buildWorkbook(){
+  const {y,m}=S.ui, n=dim(y,m), s=S.set, std=stdDays();
+  const wb=new ExcelJS.Workbook(); wb.creator=s.schoolName;
+  const TNR='Times New Roman';
+  const thin={style:'thin'}, med={style:'medium'}, all={top:thin,left:thin,bottom:thin,right:thin};
+  const grey={type:'pattern',pattern:'solid',fgColor:{argb:'FFD9D9D9'}};
+  const logoId=wb.addImage({base64:LOGO.split(',')[1],extension:'png'});
+  const set=(c,v,o={})=>{ c.value=v; c.font={name:o.font||TNR,size:o.sz||11,bold:!!o.b,italic:!!o.i,underline:o.u?true:undefined,color:o.color?{argb:o.color}:undefined};
+    c.alignment={horizontal:o.h||'center',vertical:o.v||'middle',wrapText:o.wrap!==false&&o.wrap!==0,textRotation:o.rot||0};
+    if(o.fill)c.fill=o.fill; if(o.border)c.border=o.border; };
+  const merge=(ws,a,b)=>ws.mergeCells(a+':'+b);
+
+  /* ---------- SHKRESA ---------- */
+  { const ws=wb.addWorksheet('Shkresa',{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:1,margins:{left:.7,right:.7,top:.25,bottom:.75,header:.1,footer:.3}},views:[{showGridLines:false}]});
+    ws.columns=Array(8).fill({width:11.5});
+    ws.addImage(logoId,logoPlace(Array(8).fill(11.5),LOGO_SHKRESA));
+    s.letterhead.split('\n').forEach((t,i)=>{ const r=5+i; merge(ws,'A'+r,'H'+r); set(ws.getCell('A'+r),t,{sz:11}); });
+    merge(ws,'A10','D10'); merge(ws,'E10','H10');
+    set(ws.getCell('A10'),'Adresa: '+s.address,{sz:12,h:'left',wrap:0}); set(ws.getCell('E10'),'E-mail: '+s.email,{sz:12,h:'right',u:1,color:'FF0000EE',wrap:0});
+    for(let c=1;c<=8;c++) ws.getRow(10).getCell(c).border={top:med};
+    merge(ws,'A12','D12'); merge(ws,'E12','H12');
+    set(ws.getCell('A12'),'Nr. ____ Prot.',{sz:12,i:1,h:'left'}); set(ws.getCell('E12'),`${s.city} , më ____.____.${y}`,{sz:12,i:1,h:'right'});
+    merge(ws,'A14','H14'); set(ws.getCell('A14'),`Lënda: Dërgohet listëprezenca e muajit ${MONTHS_CAP[m]} ${y}`,{sz:12,b:1,h:'left'});
+    merge(ws,'A16','H16'); set(ws.getCell('A16'),'Drejtuar: '+s.addressee,{sz:12,b:1,i:1,h:'left'});
+    merge(ws,'A18','H18'); const tx=s.shkText.replace(/\{muaji\}/g,MONTHS_CAP[m].toLowerCase()).replace(/\{viti\}/g,y);
+    set(ws.getCell('A18'),'          '+tx,{sz:12,h:'justify',v:'top'}); ws.getRow(18).height=135;
+    merge(ws,'A22','H22'); set(ws.getCell('A22'),s.directorTitleShk,{sz:12,b:1});
+    merge(ws,'A24','H24'); set(ws.getCell('A24'),s.director,{sz:12,b:1});
+    ws.getRow(13).height=ws.getRow(15).height=ws.getRow(17).height=18; ws.getRow(21).height=40; ws.getRow(11).height=34;
+    for(let r=1;r<=4;r++) ws.getRow(r).height=12;
+  }
+
+  /* ---------- MËSUESIT ---------- */
+  { const ws=wb.addWorksheet('Mesues '+MONTHS_CAP[m]+' '+y,{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.15,right:.15,top:.4,bottom:.4,header:.15,footer:.15}},views:[{showGridLines:false,state:'frozen',ySplit:6}]});
+    const fixed=[5,24,9,4.5,11,5,5,5,5,5], last=10+n+1;
+    ws.columns=[...fixed,...Array(n).fill(4.4),30].map(w=>({width:w}));
+    const lines=[s.office,s.schoolName.replace(/\s+/g,' ')+'          NR. NXËNËSVE  '+s.students,s.level];
+    lines.forEach((t,i)=>set(ws.getCell(1+i,1),t,{sz:12,b:1,h:'left',wrap:0}));
+    set(ws.getCell(2,19),`LISTËPREZENCA   1-${n} ${MONTHS_UP[m]} ${y}`,{sz:12,b:1,h:'left',wrap:0});
+    const header=(r0)=>{
+      const r1=r0,r2=r0+1; ws.getRow(r1).height=16; ws.getRow(r2).height=62;
+      const h=(a,v,o={})=>{ const c=ws.getCell(a); set(c,v,{b:1,sz:o.sz||10,rot:o.rot,i:o.i,fill:grey,border:all,h:'center'}); };
+      merge(ws,`A${r1}`,`A${r2}`); h(`A${r1}`,'Nr.'); ws.getCell(`A${r2}`).border=all;
+      merge(ws,`B${r1}`,`E${r1}`); h(`B${r1}`,'DATAT→'); merge(ws,`F${r1}`,`H${r1}`); h(`F${r1}`,'Ngarkesa.Udh.30',{sz:9});
+      merge(ws,`I${r1}`,`I${r2}`); h(`I${r1}`,'Ditë  pune',{rot:90}); merge(ws,`J${r1}`,`J${r2}`); h(`J${r1}`,'Ditë  raport',{rot:90});
+      ['Emri, mbiemri','Pozicioni','Grupi','Lënda që zhvillon','Plan','Fakt','Ore +/-'].forEach((t,i)=>h(colL(2+i)+r2,t,{i:i<4&&i!==2,rot:i>=2&&i!==3?90:0,sz:i===3?8:10}));
+      for(let d=1;d<=n;d++){ const c=colL(10+d); h(c+r1,d,{sz:11}); h(c+r2,DAYN[dow(y,m,d)],{sz:8,rot:90}); }
+      const sc=colL(last); merge(ws,`${sc}${r1}`,`${sc}${r2}`); h(`${sc}${r1}`,'Shenime',{sz:9}); ws.getCell(`${sc}${r2}`).border=all;
+      for(let c=1;c<=last;c++){ ws.getRow(r1).getCell(c).border=all; ws.getRow(r2).getCell(c).border=all; }
+    };
+    const rows=(list,r0)=>{ list.forEach((p,i)=>{ const r=r0+i, row=ws.getRow(r); row.height=15.6;
+      const raport=countCode(p.id,'R','mes',n), pune=Math.max(0,std-deducted(p.id,'mes',n));
+      const plan=p.plan===''||p.plan==null?null:+p.plan, fk=editVal('fakt',p), fakt=fk===''||fk==null?null:+fk, diff=(fakt||0)-(plan||0);
+      const put=(c,v,o={})=>set(row.getCell(c),v,{sz:o.sz||11,b:o.b,h:o.h||'center',border:all,wrap:o.wrap});
+      put(1,i+1,{sz:11}); put(2,p.name,{h:'left',wrap:0}); put(3,p.pos,{sz:11}); put(4,p.grp); put(5,p.subj,{sz:9}); put(6,plan??''); put(7,fakt??''); put(8,diff||'');
+      put(9,pune,{b:1}); put(10,raport||'',{b:1});
+      for(let d=1;d<=n;d++) put(10+d,codeOf(p.id,d,'mes'),{sz:10});
+      put(last,editVal('note',p)||'',{sz:9,wrap:1}); }); };
+    header(5); rows(S.staff.teachers,7);
+    let r=7+S.staff.teachers.length;
+    if(S.staff.subs.length){
+      r+=1; merge(ws,`K${r}`,`AG${r}`); set(ws.getCell(`K${r}`),'Mësues  zëvendësues dhe praktikant',{sz:14,b:1}); ws.getRow(r).height=20;
+      r+=1; header(r); rows(S.staff.subs,r+2); r=r+2+S.staff.subs.length;
+    }
+    r+=2; ['Legjenda:','Dp - Ditë pune','P - Pushim','Fz - Festë zyrtare','R - Raport(ditet kur mesuesi eshte me raport)','Lz- Dite e lejes se zakonshme','M- Mungesë'].forEach((t,i)=>set(ws.getCell(r+i,2),t,{sz:10,b:1,h:'left',wrap:0,font:'Calibri'}));
+    r+=9; merge(ws,`R${r}`,`AC${r}`); merge(ws,`R${r+1}`,`AC${r+1}`);
+    set(ws.getCell(`R${r}`),s.directorTitleMes,{sz:12,b:1}); set(ws.getCell(`R${r+1}`),s.director,{sz:12});
+    ws.pageSetup.printTitlesRow='5:6';
+  }
+
+  /* ---------- SEKRETARE / SANITARE ---------- */
+  const sk=(name,list)=>{
+    const ws=wb.addWorksheet(name+' '+MONTHS_CAP[m]+' '+y,{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:1,margins:{left:.5,right:.5,top:.25,bottom:.5,header:.1,footer:.2}},views:[{showGridLines:false}]});
+    const last=3+n+1;
+    ws.columns=[{width:4},{width:20},{width:11},...Array(n).fill({width:3.9}),{width:9}];
+    ws.addImage(logoId,logoPlace([4,20,11,...Array(n).fill(3.9),9],LOGO_LISTAT));
+    const L=colL(last);
+    s.letterhead.split('\n').forEach((t,i)=>{ const r=6+i; merge(ws,`A${r}`,`${L}${r}`); set(ws.getCell('A'+r),t,{sz:11}); ws.getRow(r).height=13; });
+    for(let r=1;r<=5;r++) ws.getRow(r).height=8.5;
+    const half=Math.floor(last/2);
+    merge(ws,'A11',`${colL(half)}11`); merge(ws,`${colL(half+1)}11`,`${L}11`);
+    set(ws.getCell('A11'),'Adresa: '+s.address,{sz:11,h:'left',wrap:0}); set(ws.getCell(colL(half+1)+'11'),'E-mail: '+s.email,{sz:11,h:'right',u:1,color:'FF0000EE',wrap:0});
+    for(let c=1;c<=last;c++) ws.getRow(11).getCell(c).border={top:med};
+    ws.getRow(12).height=70;
+    merge(ws,'A13',`${colL(half)}13`); merge(ws,`${colL(half+1)}13`,`${L}13`);
+    set(ws.getCell('A13'),'Nr______prot.',{sz:12,b:1,h:'left'}); set(ws.getCell(colL(half+1)+'13'),`${s.city}, më  ___.____.${y}`,{sz:12,b:1,h:'right'});
+    ws.getRow(14).height=10;
+    merge(ws,'A15','C15'); merge(ws,'D15',`${L}15`); merge(ws,'A16','C16'); merge(ws,'D16',`${L}16`);
+    set(ws.getCell('A15'),'LËNDA:',{sz:12,b:1,h:'left'}); set(ws.getCell('D15'),`LISTËPREZENCA E PUNONJËSVE JOMËSIMORË PËR MUAJIN ${MONTHS_UP[m]} ${y}`,{sz:12,h:'left',wrap:0});
+    set(ws.getCell('A16'),'DREJTUAR:',{sz:12,b:1,h:'left'}); set(ws.getCell('D16'),s.finAddressee,{sz:12,h:'left',wrap:0});
+    ws.getRow(17).height=8;
+    const hr=ws.getRow(18); hr.height=24;
+    ['Nr','Emri Mbiemri','Pozicioni'].forEach((t,i)=>set(hr.getCell(1+i),t,{sz:8,border:all}));
+    for(let d=1;d<=n;d++) set(hr.getCell(3+d),d,{sz:9,border:all});
+    set(hr.getCell(last),'SHUMA DITE',{sz:6,border:all});
+    list.forEach((p,i)=>{ const row=ws.getRow(19+i); row.height=24;
+      set(row.getCell(1),i+1,{sz:8,border:all}); set(row.getCell(2),p.name,{sz:9,border:all}); set(row.getCell(3),p.pos,{sz:8,border:all});
+      for(let d=1;d<=n;d++) set(row.getCell(3+d),codeOf(p.id,d,'sk'),{sz:9,font:'Calibri',border:all});
+      set(row.getCell(last),Math.max(0,std-deducted(p.id,'sk',n)),{sz:11,font:'Calibri',border:all}); });
+    let r=19+list.length+1;
+    merge(ws,`A${r}`,`${L}${r}`); set(ws.getCell('A'+r),s.skNote,{sz:12,h:'left',wrap:0});
+    r+=3; const mid=colL(Math.floor(last/2));
+    merge(ws,`A${r}`,`${mid}${r}`); merge(ws,`A${r+1}`,`${mid}${r+1}`); merge(ws,`${colL(Math.floor(last/2)+1)}${r}`,`${L}${r}`); merge(ws,`${colL(Math.floor(last/2)+1)}${r+1}`,`${L}${r+1}`);
+    set(ws.getCell('A'+r),s.directorTitleSk,{sz:12,b:1}); set(ws.getCell('A'+(r+1)),s.director,{sz:12,b:1});
+    const c2=colL(Math.floor(last/2)+1); set(ws.getCell(c2+r),s.supportTitle,{sz:12,b:1}); set(ws.getCell(c2+(r+1)),s.supportName,{sz:12,b:1});
+  };
+  sk('Sekretare',S.staff.sek); sk('Sanitaret',S.staff.san);
+  return wb;
+}
+
+/* ------------------------------------------------------------------ */
+/*  FIREBASE (hyrje + ruajtje në cloud)                                */
+/*  Vendos këtu të dhënat e projektit tënd nga Firebase Console.       */
+/*  Nëse apiKey është bosh, faqja punon si më parë (vetëm në shfletues)*/
+/* ------------------------------------------------------------------ */
+const FB_CONFIG={
+  apiKey:'AIzaSyB7VeVCOKIWD33KPWXy9t0hXlWTfCmg_d8',
+  authDomain:'pagat-a642b.firebaseapp.com',
+  projectId:'pagat-a642b',
+  storageBucket:'pagat-a642b.firebasestorage.app',
+  messagingSenderId:'609595138366',
+  appId:'1:609595138366:web:aca2411a23950a828ccc6f'
+};
+let fbDoc=null, fbPushing=null;
+function cloudPush(js){
+  if(!fbDoc) return;
+  setCloudStatus('Duke ruajtur…');
+  fbDoc.set({json:js,updated:Date.now()}).then(()=>setCloudStatus('Ruajtur në cloud ✓')).catch(e=>setCloudStatus('Gabim ruajtjeje: '+e.message,true));
+}
+function setCloudStatus(t,err){ const el=document.getElementById('cloudStatus'); if(el){ el.textContent=t; el.style.color=err?'#b00020':'#555'; } }
+async function cloudStart(){
+  if(!FB_CONFIG.apiKey) return;
+  const V='10.12.2', B='https://www.gstatic.com/firebasejs/'+V+'/';
+  await loadScript(B+'firebase-app-compat.js'); await loadScript(B+'firebase-auth-compat.js'); await loadScript(B+'firebase-firestore-compat.js');
+  firebase.initializeApp(FB_CONFIG);
+  const auth=firebase.auth(), db=firebase.firestore();
+  const box=document.getElementById('loginBox'), err=document.getElementById('loginErr');
+  document.getElementById('loginBtn').onclick=async()=>{
+    err.textContent='';
+    try{ await auth.signInWithEmailAndPassword(document.getElementById('loginEmail').value.trim(),document.getElementById('loginPass').value); }
+    catch(e){ err.textContent='Email ose fjalëkalim i pasaktë.'; }
+  };
+  document.getElementById('logoutBtn').onclick=()=>auth.signOut();
+  auth.onAuthStateChanged(async u=>{
+    if(!u){ fbDoc=null; box.style.display='flex'; document.getElementById('logoutBtn').style.display='none'; return; }
+    box.style.display='none'; document.getElementById('logoutBtn').style.display='';
+    fbDoc=db.collection('listeprezenca').doc('main');
+    try{
+      const snap=await fbDoc.get();
+      if(snap.exists){
+        const o=JSON.parse(snap.data().json);
+        if(o&&o.v===1){ localStorage.setItem(STORE_KEY,snap.data().json); load(); init(); }
+        setCloudStatus('Të dhënat u ngarkuan nga cloud ✓');
+      }else{ cloudPush(JSON.stringify(S)); }
+    }catch(e){ setCloudStatus('Gabim leximi: '+e.message,true); }
+  });
+}
+
+load(); init(); cloudStart();
+</script>
+</body>
+</html>
