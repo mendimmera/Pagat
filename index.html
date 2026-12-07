@@ -2,18 +2,28 @@
 <html lang="sq">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Listëprezenca">
 <title>Listëprezencat e punonjësve</title>
 <style>
 :root{
-  --bg:#f3f4f6; --card:#fff; --ink:#1f2937; --muted:#6b7280; --line:#d9dce1;
+  --bg:#eef1f6; --card:#fff; --ink:#1f2937; --muted:#6b7280; --line:#d9dce1;
   --accent:#1d4ed8; --accent-ink:#fff; --soft:#eff4ff; --warn:#92400e; --warnbg:#fef3c7; --danger:#b91c1c;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
-.topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;box-shadow:0 1px 4px rgba(16,24,40,.06);padding-top:env(safe-area-inset-top)}
+.tab .ic,.tab .sh{display:none}
+.cloud{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
+.btn.primary{box-shadow:0 1px 2px rgba(29,78,216,.35)}
+.btn{touch-action:manipulation}
+#loginBox input{border:1px solid var(--line);border-radius:10px;font-size:16px}
 .topbar .in{max-width:1280px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .brand{font-weight:700;font-size:17px;margin-right:auto}
 .brand small{display:block;font-weight:400;color:var(--muted);font-size:12px}
@@ -31,7 +41,7 @@ textarea{width:100%;resize:vertical}
 .tab{border:0;background:none;padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;color:var(--muted);white-space:nowrap}
 .tab[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
 main{max-width:1280px;margin:0 auto;padding:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(16,24,40,.06)}
 .card h2{margin:0 0 8px;font-size:16px}
 .card h3{margin:14px 0 6px;font-size:14px}
 .muted{color:var(--muted)}
@@ -152,26 +162,95 @@ tr.spc{display:none}
   tr{break-inside:avoid}
   .clk:hover{outline:none}
 }
+
+/* ================== TELEFON ================== */
+@media screen and (max-width:700px){
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+  .topbar .in{padding:8px 12px;gap:6px 8px}
+  .brand{font-size:16px;line-height:1.2}
+  .brand small{font-size:11.5px}
+  .ctrl{flex:1 1 100%;gap:8px}
+  .ctrl label{font-size:12px}
+  .ctrl select{flex:1}
+  .tb-act{display:none}
+  main{padding:10px}
+  .card{padding:12px;border-radius:14px;margin-bottom:12px}
+  select,input[type=text],input[type=number],input[type=date],input[type=email],input[type=password],textarea{font-size:16px;min-height:44px;padding:8px 10px;border-radius:10px}
+  textarea{min-height:90px}
+  .btn{min-height:44px;border-radius:12px;padding:8px 14px}
+  .btn.sm{min-height:38px;padding:4px 12px}
+  .grid2{grid-template-columns:1fr}
+  .row{gap:8px}
+  .row>label{display:flex;gap:8px;align-items:center;flex:1 1 100%}
+  input[type=checkbox]{width:22px;height:22px;flex:none}
+  /* shiriti i poshtëm i skedave */
+  .topbar .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:none;margin:0;background:#fff;border-top:1px solid var(--line);
+    padding:4px 4px calc(4px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:2px;overflow:visible;box-shadow:0 -2px 8px rgba(16,24,40,.08)}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-bottom:0;border-radius:12px;font-size:11px;line-height:1.15}
+  .tab .ic{display:block;font-size:20px;line-height:1.1}
+  .tab .lg{display:none}.tab .sh{display:block}
+  .tab[aria-selected=true]{background:var(--soft);color:var(--accent)}
+  /* dokumentet */
+  .docs-head{margin:12px 0 6px}
+  .docs-head .row{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .docs-head #btnXlsx2,.docs-head .ctrl{grid-column:1/-1}
+  .stage{margin:0 -10px;padding:4px 0 16px;-webkit-overflow-scrolling:touch}
+  #docsInfo .row>*{flex:1 1 100%}
+  #docsInfo .ctrl{flex-wrap:wrap}
+  #stdIn{width:90px!important}
+  .chip{font-size:12.5px}
+  /* mungesat */
+  .abs-list li{flex-wrap:wrap;gap:4px 10px;padding:9px 0}
+  .abs-list li>span:nth-child(2){flex:1 1 55%}
+  .abs-list li .muted{flex:1 1 100%;order:3;font-size:13px}
+  /* tabelat → karta */
+  .tbl-scroll{max-height:none!important;border:0;overflow:visible}
+  table.ed,table.ed tbody{display:block;width:100%}
+  table.ed thead{display:none}
+  table.ed tr{display:grid;grid-template-columns:repeat(6,1fr);gap:6px 8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+  table.ed td{display:block;padding:0;border:0;width:auto!important;grid-column:span 6;min-width:0}
+  table.ed td.num{display:none}
+  table.ed input{width:100%!important}
+  table.ed td::before{display:block;font-size:11.5px;color:var(--muted);margin-bottom:1px}
+  table.ed td.f-name::before{content:'Emri, mbiemri'} table.ed td.f-pos{grid-column:span 3} table.ed td.f-pos::before{content:'Pozicioni'}
+  table.ed td.f-grp{grid-column:span 3} table.ed td.f-grp::before{content:'Grupi'}
+  table.ed td.f-subj::before{content:'Lënda'}
+  table.ed td.f-plan{grid-column:span 3} table.ed td.f-plan::before{content:'Plan'}
+  table.ed td.f-fakt{grid-column:span 3} table.ed td.f-fakt::before{content:'Fakt'}
+  table.ed td.f-note::before{content:'Shënime (çdo muaj)'}
+  table.ed td.f-act{display:flex;gap:8px;justify-content:flex-end;padding-top:4px}
+  table.ed td.f-act .btn{flex:1}
+  table.ed td.h-d{grid-column:1/5;grid-row:1} table.ed td.h-d::before{content:'Data'}
+  table.ed td.h-x{grid-column:5/7;grid-row:1;align-self:end}
+  table.ed td.h-n{grid-column:1/7;grid-row:2} table.ed td.h-n::before{content:'Festa'}
+  table.ed td.b-f{grid-column:1/4;grid-row:1} table.ed td.b-f::before{content:'Nga data'}
+  table.ed td.b-t{grid-column:4/7;grid-row:1} table.ed td.b-t::before{content:'Deri më datë'}
+  table.ed td.b-n{grid-column:1/6;grid-row:2} table.ed td.b-n::before{content:'Përshkrimi'}
+  table.ed td.b-x{grid-column:6/7;grid-row:2;align-self:end}
+  table.ed td.h-x .btn,table.ed td.b-x .btn{width:100%}
+  .sh-hint{display:block}
+}
+.sh-hint{display:none}
 </style>
 </head>
 <body>
 <div id="loginBox" style="display:none;position:fixed;inset:0;z-index:9999;background:#f3f4f6;align-items:center;justify-content:center;font-family:sans-serif">
   <div style="background:#fff;padding:24px 28px;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.15);width:min(340px,90vw)">
-    <h2 style="margin:0 0 14px;font-size:18px">Hyrje</h2>
-    <input id="loginEmail" type="email" placeholder="Email" autocomplete="username" style="width:100%;box-sizing:border-box;padding:9px;margin-bottom:8px">
-    <input id="loginPass" type="password" placeholder="Fjalëkalimi" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:9px;margin-bottom:10px" onkeydown="if(event.key==='Enter')document.getElementById('loginBtn').click()">
-    <button id="loginBtn" style="width:100%;padding:10px;cursor:pointer">Hyr</button>
+    <h2 style="margin:0 0 4px;font-size:19px">Listëprezencat</h2><div style="color:#6b7280;font-size:13px;margin-bottom:14px">Hyr për të vazhduar</div>
+    <input id="loginEmail" type="email" placeholder="Email" autocomplete="username" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px">
+    <input id="loginPass" type="password" placeholder="Fjalëkalimi" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:12px" onkeydown="if(event.key==='Enter')document.getElementById('loginBtn').click()">
+    <button id="loginBtn" class="btn primary" style="width:100%">Hyr</button>
     <div id="loginErr" style="color:#b00020;font-size:13px;margin-top:8px"></div>
   </div>
 </div>
-<div class="app-only" style="position:fixed;right:10px;bottom:8px;font:12px sans-serif;color:#555;background:#fffc;padding:3px 8px;border-radius:6px;z-index:50"><span id="cloudStatus"></span> <button id="logoutBtn" style="display:none;margin-left:6px;font-size:12px;cursor:pointer">Dil</button></div>
 <header class="topbar app-only">
   <div class="in">
-    <div class="brand">Listëprezencat e punonjësve<small id="schoolName"></small></div>
+    <div class="brand">Listëprezencat e punonjësve<small id="schoolName"></small><small class="cloud" id="cloudStatus"></small></div>
+    <button class="btn sm" id="logoutBtn" style="display:none">Dil</button>
     <div class="ctrl"><label for="selMonth">Muaji</label><select id="selMonth"></select>
       <label for="selYear">Viti</label><select id="selYear"></select></div>
-    <button class="btn primary" id="btnPrintAll">Printo / ruaj PDF (të 4)</button>
-    <button class="btn" id="btnXlsx">Shkarko Excel (.xlsx)</button>
+    <button class="btn primary tb-act" id="btnPrintAll">Printo / ruaj PDF (të 4)</button>
+    <button class="btn tb-act" id="btnXlsx">Shkarko Excel (.xlsx)</button>
   </div>
   <div class="tabs" role="tablist" id="tabs"></div>
 </header>
@@ -408,7 +487,7 @@ function renderDocs(){
   </div>
   <div class="docs-head"><h2>Dokumentet e muajit</h2>
     <div class="row">
-      <button class="btn" id="btnXlsx2" onclick="exportXlsx()">Shkarko Excel</button>
+      <button class="btn primary" id="btnXlsx2" onclick="exportXlsx()">⬇ Shkarko Excel (.xlsx)</button>
       <button class="btn" data-print="shk">Printo Shkresën</button>
       <button class="btn" data-print="mes">Printo Mësuesit</button>
       <button class="btn" data-print="sek">Printo Sekretaret</button>
@@ -521,9 +600,9 @@ function renderStaff(){
   const head=full?'<th>Nr</th><th>Emri, mbiemri</th><th>Pozicioni</th><th>Grupi</th><th>Lënda</th><th>Plan</th><th>Fakt</th><th>Shënime (çdo muaj)</th><th></th>'
                  :'<th>Nr</th><th>Emri Mbiemri</th><th>Pozicioni</th><th></th>';
   const inp=(i,k,w)=>`<input type="text" data-i="${i}" data-k="${k}" value="${esc(list[i][k]??'')}" ${w?`style="width:${w}"`:''}>`;
-  const rows=list.map((p,i)=>`<tr><td class="num">${i+1}</td><td>${inp(i,'name')}</td><td>${inp(i,'pos','90px')}</td>
-    ${full?`<td>${inp(i,'grp','50px')}</td><td>${inp(i,'subj','100px')}</td><td>${inp(i,'plan','55px')}</td><td>${inp(i,'fakt','55px')}</td><td>${inp(i,'note')}</td>`:''}
-    <td style="white-space:nowrap"><button class="btn sm" data-mv="${i}|-1" title="Lart">↑</button> <button class="btn sm" data-mv="${i}|1" title="Poshtë">↓</button> <button class="btn sm danger" data-rm="${i}">✕</button></td></tr>`).join('');
+  const rows=list.map((p,i)=>`<tr><td class="num">${i+1}</td><td class="f-name">${inp(i,'name')}</td><td class="f-pos">${inp(i,'pos','90px')}</td>
+    ${full?`<td class="f-grp">${inp(i,'grp','50px')}</td><td class="f-subj">${inp(i,'subj','100px')}</td><td class="f-plan">${inp(i,'plan','55px')}</td><td class="f-fakt">${inp(i,'fakt','55px')}</td><td class="f-note">${inp(i,'note')}</td>`:''}
+    <td class="f-act" style="white-space:nowrap"><button class="btn sm" data-mv="${i}|-1" title="Lart">↑</button> <button class="btn sm" data-mv="${i}|1" title="Poshtë">↓</button> <button class="btn sm danger" data-rm="${i}">✕</button></td></tr>`).join('');
   el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between">
       <div class="chips">${subs.map(([k,t])=>`<button class="btn sm${k===staffSub?' primary':''}" data-sub="${k}">${t} (${S.staff[k].length})</button>`).join('')}</div>
       <button class="btn primary" id="stAdd">+ Shto rresht</button></div>
@@ -548,12 +627,12 @@ function renderHol(){
   el.innerHTML=`<div class="card"><h2>Festat zyrtare (marrin “Fz”)</h2>
     <p class="muted" style="font-size:13px">Shkruaj vetëm ditën kur njerëzit nuk punojnë: nëse festa bie e shtunë ose e diel, shkruaj ditën kompensuese (p.sh. e hëna), jo vetë festën. Ditët e shtuna/diela dalin automatikisht “P”.</p>
     <div class="tbl-scroll" style="max-height:50vh"><table class="ed"><thead><tr><th style="width:150px">Data</th><th>Festa</th><th></th></tr></thead><tbody>
-    ${S.holidays.map((h,i)=>`<tr><td><input type="date" data-h="${i}|date" value="${h.date}"></td><td><input type="text" data-h="${i}|name" value="${esc(h.name)}"></td><td><button class="btn sm danger" data-hr="${i}">✕</button></td></tr>`).join('')}
+    ${S.holidays.map((h,i)=>`<tr><td class="h-d"><input type="date" data-h="${i}|date" value="${h.date}"></td><td class="h-n"><input type="text" data-h="${i}|name" value="${esc(h.name)}"></td><td class="h-x"><button class="btn sm danger" data-hr="${i}">✕</button></td></tr>`).join('')}
     </tbody></table></div><div style="margin-top:8px"><button class="btn" id="hAdd">+ Shto festë</button></div></div>
   <div class="card"><h2>Pushime shkollore (marrin “P”)</h2>
     <p class="muted" style="font-size:13px">Data e parë dhe e fundit; ditët ndërmjet dalin “P”. Festa zyrtare ka përparësi (Fz). Për një ditë të vetme shkruaj të njëjtën datë në të dyja.</p>
     <table class="ed"><thead><tr><th style="width:150px">Nga data</th><th style="width:150px">Deri në datën</th><th>Përshkrimi</th><th></th></tr></thead><tbody>
-    ${S.breaks.map((b,i)=>`<tr><td><input type="date" data-b="${i}|from" value="${b.from}"></td><td><input type="date" data-b="${i}|to" value="${b.to}"></td><td><input type="text" data-b="${i}|name" value="${esc(b.name||'')}"></td><td><button class="btn sm danger" data-br="${i}">✕</button></td></tr>`).join('')}
+    ${S.breaks.map((b,i)=>`<tr><td class="b-f"><input type="date" data-b="${i}|from" value="${b.from}"></td><td class="b-t"><input type="date" data-b="${i}|to" value="${b.to}"></td><td class="b-n"><input type="text" data-b="${i}|name" value="${esc(b.name||'')}"></td><td class="b-x"><button class="btn sm danger" data-br="${i}">✕</button></td></tr>`).join('')}
     </tbody></table><div style="margin-top:8px"><button class="btn" id="bAdd">+ Shto pushim</button></div></div>`;
   el.querySelectorAll('[data-h]').forEach(i=>i.onchange=()=>{ const [n,k]=i.dataset.h.split('|'); S.holidays[+n][k]=i.value; save(); if(k==='date') renderHol(); });
   el.querySelectorAll('[data-b]').forEach(i=>i.onchange=()=>{ const [n,k]=i.dataset.b.split('|'); S.breaks[+n][k]=i.value; save(); });
@@ -580,7 +659,7 @@ function renderSet(){
     <div class="field" style="margin-top:10px"><label>Shënimi nën tabelë (sekretare/sanitare)</label><input type="text" data-s="skNote" value="${esc(s.skNote)}"></div>
   </div>
   <div class="card"><h2>Kopje e të dhënave</h2>
-    <p class="muted" style="font-size:13px">Të dhënat ruhen në shfletuesin tënd (vetëm në këtë kompjuter). Për t’i kaluar në një kompjuter tjetër, ose si kopje rezervë, shkarkoji si skedar dhe ngarkoji aty ku do.</p>
+    <p class="muted" style="font-size:13px">Të dhënat ruhen automatikisht në cloud (Firebase) dhe hapen në çdo pajisje ku hyn me llogarinë tënde. Kopja si skedar është vetëm për siguri shtesë.</p>
     <div class="row"><button class="btn" id="dExp">Shkarko kopjen (.json)</button>
       <label class="btn" style="cursor:pointer">Ngarko kopje<input type="file" id="dImp" accept=".json,application/json" hidden></label>
       <button class="btn danger" id="dRst">Rikthe të dhënat fillestare</button></div></div>`;
@@ -594,13 +673,14 @@ function renderSet(){
 /* ------------------------------------------------------------------ */
 /*  TABS / INIT                                                        */
 /* ------------------------------------------------------------------ */
-const TABS=[['docs','Dokumentet',renderDocs],['abs','Mungesat',renderAbs],['staff','Stafi',renderStaff],['hol','Festat & pushimet',renderHol],['set','Cilësimet',renderSet]];
+const TABS=[['docs','Dokumentet',renderDocs,'📄','Dokumente'],['abs','Mungesat',renderAbs,'📝','Mungesat'],['staff','Stafi',renderStaff,'👥','Stafi'],['hol','Festat & pushimet',renderHol,'📅','Festat'],['set','Cilësimet',renderSet,'⚙️','Cilësimet']];
 let curTab='docs';
 function showTab(t){
   curTab=t;
   TABS.forEach(([k,,fn])=>{ const p=$('#panel-'+k); p.hidden=k!==t; });
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   TABS.find(x=>x[0]===t)[2]();
+  window.scrollTo(0,0);
 }
 function init(){
   const now=new Date();
@@ -610,7 +690,7 @@ function init(){
   $('#selYear').innerHTML=yrs.map(y=>`<option>${y}</option>`).join('');
   $('#selMonth').value=S.ui.m; $('#selYear').value=S.ui.y;
   $('#schoolName').textContent=S.set.schoolName.replace(/\s+/g,' ');
-  $('#tabs').innerHTML=TABS.map(([k,t])=>`<button class="tab" role="tab" data-t="${k}">${t}</button>`).join('');
+  $('#tabs').innerHTML=TABS.map(([k,t,,ic,sh])=>`<button class="tab" role="tab" data-t="${k}"><span class="ic">${ic}</span><span class="lg">${t}</span><span class="sh">${sh}</span></button>`).join('');
   document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
   showTab(curTab);
 }
