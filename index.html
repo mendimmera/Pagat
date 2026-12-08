@@ -613,6 +613,16 @@ function absRuns(){
   });
   return out.sort((a,b)=>a.p.name.localeCompare(b.p.name)||a.from-b.from);
 }
+function absGroups(runs){ // grupon punonjësit me të njëjtat ditë dhe kod (p.sh. leja e verës); të tjerët mbeten si intervale
+  const per=new Map();
+  runs.forEach(r=>{ const k=r.id+'|'+r.code; let o=per.get(k); if(!o){ o={id:r.id,code:r.code,days:[],runs:[]}; per.set(k,o); } for(let d=r.from;d<=r.to;d++) o.days.push(d); o.runs.push(r); });
+  const sig=new Map(); per.forEach(o=>{ const k=o.code+'|'+o.days.join(','); (sig.get(k)||sig.set(k,[]).get(k)).push(o); });
+  const out=[];
+  sig.forEach(list=>{ const f=list[0];
+    if(list.length>3) out.push({code:f.code,from:f.days[0],to:f.days[f.days.length-1],n:f.days.length,ids:list.map(o=>o.id),items:list.map(o=>o.runs[0])});
+    else list.forEach(o=>o.runs.forEach(r=>out.push({code:r.code,from:r.from,to:r.to,n:r.to-r.from+1,ids:[r.id],items:[r]}))); });
+  return out.sort((a,b)=>(b.items.length>3)-(a.items.length>3)||a.items[0].p.name.localeCompare(b.items[0].p.name)||a.from-b.from);
+}
 function renderAbs(){
   const {y,m}=S.ui, n=dim(y,m), el=$('#panel-abs');
   const opts=ALL_GROUPS().map(([t,l])=>`<optgroup label="${t}">${l.map(p=>`<option value="${p.id}">${esc(p.name)}${p.pos?' — '+esc(p.pos):''}</option>`).join('')}</optgroup>`).join('');
@@ -631,10 +641,30 @@ function renderAbs(){
     </div>
     <p class="muted" style="font-size:13px;margin:8px 0 0">Raporti (R) zakonisht shënohet çdo ditë kalendarike; leja (Lz) zakonisht vetëm ditët e punës. “Ditë pune” = standarde − R − M, ku zbriten vetëm ditët që bien në ditë pune; Lz nuk zbritet. Nëse R + M gjithsej (të gjitha ditët kalendarike) janë mbi standarden, ditë pune del 0.</p>
   </div>
+  <div class="card"><h2>Leje e zakonshme për të gjithë mësuesit — ${MONTHS_CAP[m]} ${y}</h2>
+    <p class="muted" style="font-size:13px;margin:0 0 8px">P.sh. për verën: vendos intervalin dhe të gjithë mësuesit marrin “Lz”. Sekretarja, sanitaret dhe rojet nuk preken.</p>
+    <div class="grid2">
+      <div class="field"><label>Nga data</label><input type="date" id="lF" min="${iso(y,m,1)}" max="${iso(y,m,n)}" value="${iso(y,m,1)}"></div>
+      <div class="field"><label>Deri më datë</label><input type="date" id="lT" min="${iso(y,m,1)}" max="${iso(y,m,n)}" value="${iso(y,m,n)}"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label><input type="checkbox" id="lW" checked> vetëm ditët e punës (kalo fundjavat, festat dhe pushimet)</label>
+      <label><input type="checkbox" id="lS"> përfshi edhe zëvendësuesit / praktikantët</label>
+      <label><input type="checkbox" id="lO" checked> mos prek ditët me R ose M</label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn primary" id="lAdd">Shto Lz për të gjithë mësuesit</button>
+      <button class="btn" id="lClr">Hiq Lz në këtë interval</button>
+      <span class="muted" id="lMsg" style="font-size:13px"></span>
+    </div>
+  </div>
   <div class="card"><h2>Mungesat e këtij muaji</h2>
-    ${runs.length?`<ul class="abs-list">${runs.map(r=>`<li><span class="c code-${r.code}">${r.code}</span><span style="flex:1">${esc(r.p.name)}</span>
+    ${runs.length?`<ul class="abs-list">${absGroups(runs).map(g=>g.items.length>3?`<li><span class="c code-${g.code}">${g.code}</span><span style="flex:1"><b>${g.items.length} punonjës</b> <span class="muted">(${esc(g.items.slice(0,3).map(r=>r.p.name).join(', '))}…)</span></span>
+      <span class="muted">${g.from===g.to?g.from:g.from+' – '+g.to} ${MONTHS_CAP[m]} (${g.n} ditë)</span>
+      <button class="btn sm danger" data-delg="${g.items.map(r=>r.id).join(',')}|${g.code}|${g.from}|${g.to}">Hiq të gjithë</button></li>`
+      :g.items.map(r=>`<li><span class="c code-${r.code}">${r.code}</span><span style="flex:1">${esc(r.p.name)}</span>
       <span class="muted">${r.from===r.to?r.from:r.from+' – '+r.to} ${MONTHS_CAP[m]} (${r.to-r.from+1} ditë)</span>
-      <button class="btn sm danger" data-del="${r.id}|${r.from}|${r.to}">Hiq</button></li>`).join('')}</ul>`:'<p class="muted">Asnjë mungesë e regjistruar — të gjithë dalin me kodet automatike.</p>'}
+      <button class="btn sm danger" data-del="${r.id}|${r.from}|${r.to}">Hiq</button></li>`).join('')).join('')}</ul>`:'<p class="muted">Asnjë mungesë e regjistruar — të gjithë dalin me kodet automatike.</p>'}
   </div>`;
   const rng=()=>{ const f=+$('#aF').value.slice(8,10), t=+$('#aT').value.slice(8,10); return [Math.min(f,t),Math.max(f,t)]; };
   $('#aC').onchange=()=>{ $('#aW').checked=$('#aC').value!=='R'; };
@@ -646,6 +676,24 @@ function renderAbs(){
     save(); renderAbs();
   };
   $('#aClr').onclick=()=>{ const id=$('#aP').value,[f,t]=rng(),mo=curMonth(); if(!mo.cells[id]) return; for(let d=f;d<=t;d++) delete mo.cells[id][d]; save(); renderAbs(); };
+  const lGroup=()=>[...S.staff.teachers,...($('#lS').checked?S.staff.subs:[])];
+  const lRng=()=>{ const f=+$('#lF').value.slice(8,10), t=+$('#lT').value.slice(8,10); return [Math.min(f,t),Math.max(f,t)]; };
+  $('#lAdd').onclick=()=>{
+    const [f,t]=lRng(); if(!f||!t) return; const mo=curMonth(); let cnt=0;
+    lGroup().forEach(p=>{ mo.cells[p.id]=mo.cells[p.id]||{};
+      for(let d=f;d<=t;d++){
+        if($('#lW').checked&&autoCode(y,m,d,'mes')!=='Dp') continue;
+        const cur=mo.cells[p.id][d]; if($('#lO').checked&&(cur==='R'||cur==='M')) continue;
+        mo.cells[p.id][d]='Lz'; cnt++; } });
+    save(); renderAbs(); $('#lMsg').textContent=`U vendosën ${cnt} ditë Lz (${lGroup().length} mësues).`;
+  };
+  $('#lClr').onclick=()=>{
+    const [f,t]=lRng(); const mo=curMonth(); let cnt=0;
+    lGroup().forEach(p=>{ const c=mo.cells[p.id]; if(!c) return; for(let d=f;d<=t;d++) if(c[d]==='Lz'){ delete c[d]; cnt++; } });
+    save(); renderAbs(); $('#lMsg').textContent=`U hoqën ${cnt} ditë Lz.`;
+  };
+  el.querySelectorAll('[data-delg]').forEach(b=>b.onclick=()=>{ const [ids,code,f,t]=b.dataset.delg.split('|'); const mo=curMonth();
+    ids.split(',').forEach(id=>{ for(let d=+f;d<=+t;d++) if(mo.cells[id]&&mo.cells[id][d]===code) delete mo.cells[id][d]; }); save(); renderAbs(); });
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ const [id,f,t]=b.dataset.del.split('|').map((v,i)=>i?+v:v); const mo=curMonth(); for(let d=f;d<=t;d++) delete mo.cells[id][d]; save(); renderAbs(); });
 }
 
