@@ -110,11 +110,12 @@ table.mes th.it{font-style:italic}
 .sk-sub b{display:inline-block;width:29mm;flex:none}
 table.sk{border-collapse:collapse;table-layout:fixed;width:100%;margin-top:4mm;font-size:8pt}
 table.sk th,table.sk td{border:.25mm solid #000;padding:0 .3mm;text-align:center;height:5.6mm;line-height:3.4mm;overflow:hidden}
-table.sk th{font-weight:400;font-size:8pt;height:8mm}
+table.sk th{font-weight:700;font-size:8pt;height:8mm;background:#d9d9d9;border-width:.4mm}
 table.sk td.dy{font-family:Calibri,Arial,sans-serif;font-size:8.5pt}
 table.sk td.sm{font-family:Calibri,Arial,sans-serif;font-size:11pt}
 table.sk td.nm{text-align:center}
 table.sk th.sd{font-size:6pt}
+.pdfhost table.sk th{background:#d9d9d9}
 .sk-note{margin-top:4mm;font-size:12pt}
 .sk-sign{display:flex;margin-top:8mm;break-inside:avoid;font-weight:700;font-size:12pt;text-align:center}
 .sk-sign>div{flex:1}
@@ -160,6 +161,7 @@ tr.spc{display:none}
   body[data-print=shk] .sheet[data-doc=shk],body[data-print=mes] .sheet[data-doc=mes],
   body[data-print=sek] .sheet[data-doc=sek],body[data-print=san] .sheet[data-doc=san]{break-after:auto}
   table.mes thead{display:table-header-group}
+  table.mes th,table.sk th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   tr{break-inside:avoid}
   .clk:hover{outline:none}
 }
@@ -961,9 +963,9 @@ function buildWorkbook(){
     set(ws.getCell('A16'),'DREJTUAR:',{sz:12,b:1,h:'left'}); set(ws.getCell('D16'),s.finAddressee,{sz:12,h:'left',wrap:0});
     ws.getRow(17).height=8;
     const hr=ws.getRow(18); hr.height=24;
-    ['Nr','Emri Mbiemri','Pozicioni'].forEach((t,i)=>set(hr.getCell(1+i),t,{sz:8,border:all}));
-    for(let d=1;d<=n;d++) set(hr.getCell(3+d),d,{sz:9,border:all});
-    set(hr.getCell(last),'SHUMA DITE',{sz:6,border:all});
+    ['Nr','Emri Mbiemri','Pozicioni'].forEach((t,i)=>set(hr.getCell(1+i),t,{sz:8,b:1,fill:grey,border:all}));
+    for(let d=1;d<=n;d++) set(hr.getCell(3+d),d,{sz:9,b:1,fill:grey,border:all});
+    set(hr.getCell(last),'SHUMA DITE',{sz:6,b:1,fill:grey,border:all});
     list.forEach((p,i)=>{ const row=ws.getRow(19+i); row.height=24;
       set(row.getCell(1),i+1,{sz:8,border:all}); set(row.getCell(2),p.name,{sz:9,border:all}); set(row.getCell(3),p.pos,{sz:8,border:all});
       for(let d=1;d<=n;d++) set(row.getCell(3+d),codeOf(p.id,d,'sk'),{sz:9,font:'Calibri',border:all});
