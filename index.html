@@ -19,7 +19,8 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 .topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;box-shadow:0 1px 4px rgba(16,24,40,.06);padding-top:env(safe-area-inset-top)}
-.tab .ic,.tab .sh{display:none}
+.tab .sh{display:none}
+.tab .ic{margin-right:6px}
 .cloud{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
 .btn.primary{box-shadow:0 1px 2px rgba(29,78,216,.35)}
 .btn{touch-action:manipulation}
@@ -163,6 +164,33 @@ tr.spc{display:none}
   .clk:hover{outline:none}
 }
 
+/* ================== PAMJA NË KOMPJUTER ================== */
+@media screen{
+  .mnav{gap:4px}
+  .mnav .btn{padding:5px 12px;font-weight:700;font-size:16px;line-height:1}
+  .topbar .in{padding:10px 18px}
+  .tab{border-radius:10px 10px 0 0;transition:background .15s}
+  .tab:hover{background:#f4f6fa}
+  .tab[aria-selected=true]{background:transparent}
+  #docsBar{position:sticky;top:var(--tbh,96px);z-index:10;background:var(--bg);margin:0 -16px;padding:0 16px}
+  .docs-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0;padding:8px 0}
+  .docs-head .row{margin-left:auto}
+  .seg{display:inline-flex;background:#e2e6ee;border-radius:12px;padding:3px;gap:2px}
+  .seg button{border:0;background:none;padding:7px 16px;border-radius:9px;cursor:pointer;color:var(--muted);font-weight:500;white-space:nowrap}
+  .seg button:hover{color:var(--ink)}
+  .seg button[aria-pressed=true]{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(16,24,40,.18);font-weight:600}
+  .oriTag{font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+  .stage{background:#dde2ea;border-radius:14px;padding:18px 16px 8px;box-shadow:inset 0 1px 4px rgba(16,24,40,.08)}
+  .info summary{cursor:pointer;list-style:none;display:flex;gap:4px 8px;flex-wrap:wrap;align-items:center}
+  .info summary::-webkit-details-marker{display:none}
+  .info summary::after{content:'▾';margin-left:auto;color:var(--muted)}
+  .info[open] summary::after{content:'▴'}
+  #zoomer[data-view=shk] .sheet:not([data-doc=shk]),
+  #zoomer[data-view=mes] .sheet:not([data-doc=mes]),
+  #zoomer[data-view=sek] .sheet:not([data-doc=sek]),
+  #zoomer[data-view=san] .sheet:not([data-doc=san]){display:none}
+}
+
 /* ================== TELEFON ================== */
 @media screen and (max-width:700px){
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
@@ -191,10 +219,16 @@ tr.spc{display:none}
   .tab .lg{display:none}.tab .sh{display:block}
   .tab[aria-selected=true]{background:var(--soft);color:var(--accent)}
   /* dokumentet */
-  .docs-head{margin:12px 0 6px}
-  .docs-head .row{display:grid;grid-template-columns:1fr 1fr;width:100%}
-  .docs-head #btnXlsx2,.docs-head .ctrl{grid-column:1/-1}
-  .stage{margin:0 -10px;padding:4px 0 16px;-webkit-overflow-scrolling:touch}
+  #docsBar{position:static;margin:0;padding:0}
+  .docs-head{flex-direction:column;align-items:stretch;gap:6px;padding:4px 0 8px}
+  .docs-head .row{display:grid;grid-template-columns:1fr 1fr;width:100%;margin:0}
+  .docs-head .ctrl{grid-column:1/-1}
+  .seg{display:flex;width:100%;overflow-x:auto}
+  .seg button{flex:1;padding:10px 6px;font-size:13.5px}
+  .oriTag{align-self:flex-start}
+  .stage{margin:0 -10px;padding:4px 0 16px;background:none;border-radius:0;box-shadow:none;-webkit-overflow-scrolling:touch}
+  .mnav .btn{min-width:46px}
+  .mnav select{min-width:0}
   #docsInfo .row>*{flex:1 1 100%}
   #docsInfo .ctrl{flex-wrap:wrap}
   #stdIn{width:90px!important}
@@ -247,8 +281,8 @@ tr.spc{display:none}
   <div class="in">
     <div class="brand">Listëprezencat e punonjësve<small id="schoolName"></small><small class="cloud" id="cloudStatus"></small></div>
     <button class="btn sm" id="logoutBtn" style="display:none">Dil</button>
-    <div class="ctrl"><label for="selMonth">Muaji</label><select id="selMonth"></select>
-      <label for="selYear">Viti</label><select id="selYear"></select></div>
+    <div class="ctrl mnav"><button class="btn sm" id="mPrev" aria-label="Muaji paraardhës">‹</button><select id="selMonth" aria-label="Muaji"></select>
+      <select id="selYear" aria-label="Viti"></select><button class="btn sm" id="mNext" aria-label="Muaji tjetër">›</button></div>
     <button class="btn primary tb-act" id="btnPrintAll">Printo / ruaj PDF (të 4)</button>
     <button class="btn tb-act" id="btnXlsx">Shkarko Excel (.xlsx)</button>
   </div>
@@ -258,6 +292,7 @@ tr.spc{display:none}
 <main>
   <section class="panel" id="panel-docs">
     <div class="app-only" id="docsInfo"></div>
+    <div class="app-only" id="docsBar"></div>
     <div id="docsStage" class="stage"><div class="zoomer" id="zoomer"></div></div>
   </section>
   <section class="panel app-only" id="panel-abs" hidden></section>
@@ -460,9 +495,13 @@ function docSk(doc,list,title){
   </div>`;
 }
 
+let infoOpen=window.innerWidth>700;
+const DOCV=[['shk','Shkresa','portrait'],['mes','Mësuesit','landscape'],['sek','Sekretare','landscape'],['san','Sanitare','landscape']];
+function curView(){ return DOCV.some(v=>v[0]===S.ui.view)?S.ui.view:'shk'; }
 function renderDocs(){
   const {y,m}=S.ui;
   $('#zoomer').innerHTML=docShkresa()+docMes()+docSk('sek',S.staff.sek)+docSk('san',S.staff.san);
+  $('#zoomer').dataset.view=curView();
   applyZoom();
   // informacion mbi muajin
   const k0=iso(y,m,1),k1=iso(y,m,dim(y,m));
@@ -471,9 +510,11 @@ function renderDocs(){
   const lastH=S.holidays.reduce((a,h)=>h.date>a?h.date:a,'');
   const fmt=k=>{const [yy,mm,dd]=k.split('-');return `${+dd} ${MONTHS_CAP[+mm-1].slice(0,3)}`;};
   const stdVal=curMonth().std;
-  $('#docsInfo').innerHTML=`<div class="card">
-    <div class="row">
-      <div><b>${MONTHS_CAP[m]} ${y}</b> — ${dim(y,m)} ditë kalendarike</div>
+  const view=curView(), vinfo=DOCV.find(v=>v[0]===view);
+  const stdEff=(stdVal===''||stdVal==null)?S.set.std:stdVal;
+  $('#docsInfo').innerHTML=`<details class="card info" id="infoBox"${infoOpen?' open':''}>
+    <summary><b>${MONTHS_CAP[m]} ${y}</b><span class="muted">· ${dim(y,m)} ditë · standarde <b>${stdEff}</b> · ${fz.length} festa</span></summary>
+    <div class="row" style="margin-top:10px">
       <div class="ctrl"><label for="stdIn">Ditë pune standarde këtë muaj</label>
         <input type="number" id="stdIn" min="0" max="31" style="width:70px" value="${stdVal===''||stdVal==null?'':stdVal}" placeholder="${S.set.std}"></div>
       <span class="muted" style="font-size:13px">(bosh = ${S.set.std}, vlera e përgjithshme nga Cilësimet)</span>
@@ -484,26 +525,28 @@ function renderDocs(){
     </div>
     ${lastH<k1?`<div class="warn">Kujdes: lista e festave mbaron më ${lastH?fmt(lastH)+' '+lastH.slice(0,4):'—'}. Për këtë muaj shto festat/pushimet në tabin “Festat &amp; pushimet”, përndryshe të gjitha ditët e punës dalin “Dp”.</div>`:''}
     <div class="note" style="margin-top:8px">Në dokument: kliko një ditë për të vendosur <b>R</b> (raport) → <b>Lz</b> (leje) → <b>M</b> (mungesë) → përsëri automatik. Kliko mbi “Fakt” dhe “Shenime” për t’i shkruar. Për shumë ditë njëherësh përdor tabin “Mungesat”.</div>
-  </div>
-  <div class="docs-head"><h2>Dokumentet e muajit</h2>
+  </details>`;
+  $('#docsBar').innerHTML=`<div class="docs-head">
+    <div class="seg" id="docSeg" role="tablist">${DOCV.map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===view}">${n}</button>`).join('')}</div>
+    <span class="oriTag">A4 · ${vinfo[2]==='portrait'?'portret':'horizontal'}</span>
     <div class="row">
-      <button class="btn primary" id="btnXlsx2" onclick="exportXlsx()">⬇ Shkarko Excel (.xlsx)</button>
-      <button class="btn" data-print="shk">Printo Shkresën</button>
-      <button class="btn" data-print="mes">Printo Mësuesit</button>
-      <button class="btn" data-print="sek">Printo Sekretaret</button>
-      <button class="btn" data-print="san">Printo Sanitaret</button>
+      <button class="btn primary" id="btnPrintCur">🖨 Printo / PDF</button>
+      <button class="btn" id="btnXlsx2" onclick="exportXlsx()">⬇ Excel</button>
       <span class="ctrl"><label for="zoomSel">Zmadhimi</label><select id="zoomSel">
         ${[['fit','Përshtat'],['1','100%'],['1.25','125%'],['1.5','150%']].map(([v,t])=>`<option value="${v}"${String(S.ui.zoom)===v?' selected':''}>${t}</option>`).join('')}</select></span>
     </div></div>`;
+  $('#infoBox').addEventListener('toggle',e=>{ infoOpen=e.target.open; });
   $('#stdIn').addEventListener('change',e=>{ curMonth().std=e.target.value; save(); renderDocs(); });
   $('#zoomSel').addEventListener('change',e=>{ S.ui.zoom=e.target.value; save(); applyZoom(); });
-  document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>doPrint(b.dataset.print));
+  document.querySelectorAll('#docSeg [data-v]').forEach(b=>b.onclick=()=>{ S.ui.view=b.dataset.v; save(); renderDocs(); });
+  $('#btnPrintCur').onclick=()=>doPrint(view);
 }
 function applyZoom(){
   const z=$('#zoomer'), stage=$('#docsStage');
   z.style.zoom='';
-  const wpx=297*96/25.4;
-  let f=S.ui.zoom==='fit'?Math.min(1.4,(stage.clientWidth-8)/wpx):+S.ui.zoom;
+  const wpx=(curView()==='shk'?210:297)*96/25.4;
+  const cs=getComputedStyle(stage), avail=stage.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-4;
+  let f=S.ui.zoom==='fit'?Math.min(1.4,avail/wpx):+S.ui.zoom;
   z.style.zoom=Math.max(.25,f);
 }
 window.addEventListener('resize',()=>{ if($('#panel-docs').hidden===false) applyZoom(); });
@@ -529,6 +572,9 @@ $('#zoomer').addEventListener('focusout',e=>{
 $('#zoomer').addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.closest('[data-ed]')){ e.preventDefault(); e.target.blur(); } });
 
 function doPrint(which){
+  let st=document.getElementById('pageStyle'); if(!st){ st=document.createElement('style'); st.id='pageStyle'; document.head.appendChild(st); }
+  const dv=which&&DOCV.find(v=>v[0]===which);
+  st.textContent=dv?`@page{size:A4 ${dv[2]};margin:0}`:''; // shkresa portret, të tjerat horizontal (edhe në telefon)
   if(which) document.body.dataset.print=which; else delete document.body.dataset.print;
   const done=()=>{ delete document.body.dataset.print; window.removeEventListener('afterprint',done); };
   window.addEventListener('afterprint',done);
@@ -697,6 +743,10 @@ function init(){
 $('#selMonth').onchange=e=>{ S.ui.m=+e.target.value; save(); showTab(curTab); };
 $('#selYear').onchange=e=>{ S.ui.y=+e.target.value; save(); showTab(curTab); };
 $('#btnPrintAll').onclick=()=>doPrint(null);
+function stepMonth(d){ let m=S.ui.m+d, y=S.ui.y; if(m<0){m=11;y--;} else if(m>11){m=0;y++;} if(y<2025||y>2035) return; S.ui.m=m; S.ui.y=y; $('#selMonth').value=m; $('#selYear').value=y; save(); showTab(curTab); }
+$('#mPrev').onclick=()=>stepMonth(-1); $('#mNext').onclick=()=>stepMonth(1);
+function setTbh(){ const h=document.querySelector('.topbar'); if(h) document.documentElement.style.setProperty('--tbh',h.offsetHeight+'px'); }
+window.addEventListener('resize',setTbh); setTimeout(setTbh,0);
 $('#btnXlsx').onclick=()=>exportXlsx();
 /* ------------------------------------------------------------------ */
 /*  EKSPORT NË EXCEL (ExcelJS, ngarkohet vetëm kur shtypet butoni)     */
