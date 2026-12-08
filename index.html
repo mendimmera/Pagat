@@ -164,6 +164,14 @@ tr.spc{display:none}
   .clk:hover{outline:none}
 }
 
+/* PDF i vetëm */
+#pdfOv{position:fixed;inset:0;z-index:99999;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font:16px system-ui,sans-serif}
+#pdfOv div{display:flex;flex-direction:column;gap:8px;padding:20px}
+#pdfOv span{color:#6b7280;font-size:14px}
+.pdfhost{position:absolute;left:0;top:0;width:max-content;z-index:-1;background:#fff}
+.pdfhost .sheet{margin:0!important;box-shadow:none!important;min-height:0!important}
+.pdfhost td.c-R,.pdfhost td.c-Lz,.pdfhost td.c-M{background:none!important}
+
 /* ================== PAMJA NË KOMPJUTER ================== */
 @media screen{
   .mnav{gap:4px}
@@ -222,7 +230,7 @@ tr.spc{display:none}
   #docsBar{position:static;margin:0;padding:0}
   .docs-head{flex-direction:column;align-items:stretch;gap:6px;padding:4px 0 8px}
   .docs-head .row{display:grid;grid-template-columns:1fr 1fr;width:100%;margin:0}
-  .docs-head .ctrl{grid-column:1/-1}
+  .docs-head .ctrl,.docs-head #btnPdfAll{grid-column:1/-1}
   .seg{display:flex;width:100%;overflow-x:auto}
   .seg button{flex:1;padding:10px 6px;font-size:13.5px}
   .oriTag{align-self:flex-start}
@@ -530,7 +538,8 @@ function renderDocs(){
     <div class="seg" id="docSeg" role="tablist">${DOCV.map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===view}">${n}</button>`).join('')}</div>
     <span class="oriTag">A4 · ${vinfo[2]==='portrait'?'portret':'horizontal'}</span>
     <div class="row">
-      <button class="btn primary" id="btnPrintCur">🖨 Printo / PDF</button>
+      <button class="btn primary" id="btnPdfAll" onclick="exportPdfAll()">⬇ PDF — të 4 dokumentet</button>
+      <button class="btn" id="btnPrintCur">🖨 Printo / PDF</button>
       <button class="btn" id="btnXlsx2" onclick="exportXlsx()">⬇ Excel</button>
       <span class="ctrl"><label for="zoomSel">Zmadhimi</label><select id="zoomSel">
         ${[['fit','Përshtat'],['1','100%'],['1.25','125%'],['1.5','150%']].map(([v,t])=>`<option value="${v}"${String(S.ui.zoom)===v?' selected':''}>${t}</option>`).join('')}</select></span>
@@ -751,6 +760,79 @@ $('#btnXlsx').onclick=()=>exportXlsx();
 /* ------------------------------------------------------------------ */
 /*  EKSPORT NË EXCEL (ExcelJS, ngarkohet vetëm kur shtypet butoni)     */
 /* ------------------------------------------------------------------ */
+
+/* ------------------------------------------------------------------ */
+/*  PDF i vetëm me të 4 dokumentet (orientim i saktë për çdo faqe)     */
+/*  Shkresa portret, të tjerat horizontal — punon edhe në telefon.     */
+/* ------------------------------------------------------------------ */
+const MM=96/25.4;
+function splitPages(sheet,full,SC,port){
+  const W=(port?210:297)*MM, H=(port?297:210)*MM, TOPM=5*MM, BOTM=3*MM;
+  const sr=sheet.getBoundingClientRect();
+  const R=el=>{ const r=el.getBoundingClientRect(); return {top:r.top-sr.top,bottom:r.bottom-sr.top}; };
+  const units=[];
+  [...sheet.children].forEach(ch=>{
+    if(ch.tagName==='TABLE'){
+      const hr=ch.tHead?R(ch.tHead):null, r0=R(ch);
+      units.push({top:r0.top,bottom:hr?hr.bottom:r0.top+1});
+      [...ch.tBodies].forEach(tb=>[...tb.rows].forEach(tr=>{ const q=R(tr); if(q.bottom-q.top>0) units.push({top:q.top,bottom:q.bottom,rep:hr}); }));
+    }else{ const q=R(ch); if(q.bottom-q.top>0) units.push(q); }
+  });
+  units[0].top=0;
+  const pages=[]; let pg=null,y=0,prevB=0;
+  const mk=()=>{ const c=document.createElement('canvas'); c.width=Math.round(W*SC); c.height=Math.round(H*SC); const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); pages.push(c); return c; };
+  const draw=(c,t0,b0,dy)=>{ const sh=Math.max(1,Math.round((b0-t0)*SC)); c.getContext('2d').drawImage(full,0,Math.round(t0*SC),full.width,sh,0,Math.round(dy*SC),c.width,sh); };
+  units.forEach((u,i)=>{
+    const h=u.bottom-u.top; let gap=i?Math.max(0,u.top-prevB):0;
+    if(!pg){ pg=mk(); y=0; }
+    else if(y+gap+h>H-BOTM){ pg=mk(); y=TOPM; gap=0; if(u.rep){ draw(pg,u.rep.top,u.rep.bottom,y); y+=u.rep.bottom-u.rep.top; } }
+    else y+=gap;
+    draw(pg,u.top,u.bottom,y); y+=h; prevB=u.bottom;
+  });
+  return pages;
+}
+function rotatedTextToImages(root){ // html2canvas nuk e mbështet writing-mode, prandaj kokat vertikale kthehen në imazh
+  root.querySelectorAll('table.mes th.vt span, table.mes th.dn span').forEach(sp=>{
+    const cs=getComputedStyle(sp), txt=sp.textContent.replace(/\u00a0/g,' '), fs=parseFloat(cs.fontSize), K=5;
+    const font=`${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+    const c=document.createElement('canvas'), x=c.getContext('2d'); x.font=font;
+    const w=Math.ceil(x.measureText(txt).width)+2, h=Math.ceil(fs*1.25);
+    c.width=h*K; c.height=w*K; x.scale(K,K); x.font=font; x.fillStyle='#000'; x.textAlign='center'; x.textBaseline='middle';
+    x.translate(h/2,w/2); x.rotate(-Math.PI/2); x.fillText(txt,0,0);
+    const im=new Image(); im.src=c.toDataURL('image/png'); im.style.cssText=`display:block;margin:0 auto;width:${h}px;height:${w}px`;
+    sp.replaceWith(im);
+  });
+}
+async function exportPdfAll(){
+  if(document.getElementById('pdfOv')) return;
+  const ov=document.createElement('div'); ov.id='pdfOv';
+  ov.innerHTML='<div><b>Duke përgatitur PDF-në…</b><span>Kjo zgjat disa sekonda. Mos e mbyll faqen.</span></div>';
+  document.body.appendChild(ov);
+  const sy=window.scrollY; window.scrollTo(0,0);
+  let host=null;
+  try{
+    if(!window.html2canvas) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    if(!window.jspdf) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    host=document.createElement('div'); host.className='pdfhost';
+    host.innerHTML=docShkresa()+docMes()+docSk('sek',S.staff.sek)+docSk('san',S.staff.san);
+    document.body.appendChild(host);
+    rotatedTextToImages(host);
+    await new Promise(r=>setTimeout(r,120));
+    const SC=window.innerWidth<=700?2:2.5, {jsPDF}=window.jspdf; let pdf=null;
+    for(const sheet of host.querySelectorAll('.sheet')){
+      const port=sheet.classList.contains('port');
+      const full=await html2canvas(sheet,{scale:SC,backgroundColor:'#ffffff',logging:false,useCORS:true,scrollX:0,scrollY:0,windowWidth:Math.ceil(host.scrollWidth)+40});
+      for(const pc of splitPages(sheet,full,SC,port)){
+        if(!pdf) pdf=new jsPDF({orientation:port?'p':'l',unit:'mm',format:'a4',compress:true}); else pdf.addPage('a4',port?'p':'l');
+        pdf.addImage(pc.toDataURL('image/jpeg',0.93),'JPEG',0,0,port?210:297,port?297:210,undefined,'FAST');
+      }
+      await new Promise(r=>setTimeout(r,0));
+    }
+    pdf.save(`Listeprezencat-${MONTHS_CAP[S.ui.m]}-${S.ui.y}.pdf`);
+  }catch(e){ alert('PDF-ja nuk u krijua ('+(e&&e.message||e)+'). Provo “Printo / PDF” për çdo dokument veç e veç.'); }
+  finally{ if(host) host.remove(); ov.remove(); window.scrollTo(0,sy); }
+}
+
 function loadScript(u){ return new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=u; s.onload=ok; s.onerror=()=>no(new Error(u)); document.head.appendChild(s); }); }
 async function needExcelJS(){
   if(window.ExcelJS) return;
