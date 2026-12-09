@@ -631,15 +631,16 @@ function renderAbs(){
     <div class="grid2">
       <div class="field"><label>Punonjësi</label><select id="aP">${opts}</select></div>
       <div class="field"><label>Kodi</label><select id="aC"><option value="R">R — Raport</option><option value="Lz">Lz — Leje e zakonshme</option><option value="M">M — Mungesë</option></select></div>
-      <div class="field"><label>Nga data</label><input type="date" id="aF" min="${iso(y,m,1)}" max="${iso(y,m,n)}" value="${iso(y,m,1)}"></div>
-      <div class="field"><label>Deri më datë</label><input type="date" id="aT" min="${iso(y,m,1)}" max="${iso(y,m,n)}" value="${iso(y,m,1)}"></div>
+      <div class="field"><label>Nga data</label><input type="date" id="aF" value="${iso(y,m,1)}"></div>
+      <div class="field"><label>Deri më datë</label><input type="date" id="aT" value="${iso(y,m,1)}"></div>
     </div>
     <div class="row" style="margin-top:10px">
       <label><input type="checkbox" id="aW"> vetëm ditët e punës (kalo fundjavat, festat dhe pushimet)</label>
       <button class="btn primary" id="aAdd">Shto</button>
       <button class="btn" id="aClr">Hiq kodet në këtë interval</button>
+      <span class="muted" id="aMsg" style="font-size:13px"></span>
     </div>
-    <p class="muted" style="font-size:13px;margin:8px 0 0">Raporti (R) zakonisht shënohet çdo ditë kalendarike; leja (Lz) zakonisht vetëm ditët e punës. “Ditë pune” = standarde − R − M, ku zbriten vetëm ditët që bien në ditë pune; Lz nuk zbritet. Nëse R + M gjithsej (të gjitha ditët kalendarike) janë mbi standarden, ditë pune del 0.</p>
+    <p class="muted" style="font-size:13px;margin:8px 0 0"><b>Intervali mund të shtrihet në disa muaj</b> (p.sh. raport lindjeje): zgjidh datën e parë dhe të fundit, dhe kodi vendoset automatikisht në çdo muaj përkatës. Raporti (R) zakonisht shënohet çdo ditë kalendarike; leja (Lz) zakonisht vetëm ditët e punës. “Ditë pune” = standarde − R − M, ku zbriten vetëm ditët që bien në ditë pune; Lz nuk zbritet. Nëse R + M gjithsej (të gjitha ditët kalendarike) janë mbi standarden, ditë pune del 0.</p>
   </div>
   <div class="card"><h2>Leje e zakonshme për të gjithë mësuesit — ${MONTHS_CAP[m]} ${y}</h2>
     <p class="muted" style="font-size:13px;margin:0 0 8px">P.sh. për verën: vendos intervalin dhe të gjithë mësuesit marrin “Lz”. Sekretarja, sanitaret dhe rojet nuk preken.</p>
@@ -666,16 +667,26 @@ function renderAbs(){
       <span class="muted">${r.from===r.to?r.from:r.from+' – '+r.to} ${MONTHS_CAP[m]} (${r.to-r.from+1} ditë)</span>
       <button class="btn sm danger" data-del="${r.id}|${r.from}|${r.to}">Hiq</button></li>`).join('')).join('')}</ul>`:'<p class="muted">Asnjë mungesë e regjistruar — të gjithë dalin me kodet automatike.</p>'}
   </div>`;
-  const rng=()=>{ const f=+$('#aF').value.slice(8,10), t=+$('#aT').value.slice(8,10); return [Math.min(f,t),Math.max(f,t)]; };
+  const rng=()=>{ let f=$('#aF').value, t=$('#aT').value; if(!f||!t) return null; if(t<f)[f,t]=[t,f]; return [f,t]; };
+  const eachDay=(f,t,fn)=>{ // kalon çdo ditë nga data f deri te t (YYYY-MM-DD), edhe përmes disa muajsh
+    let [yy,mm,dd]=f.split('-').map(Number); mm--; const end=Date.UTC(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8,10));
+    let cur=Date.UTC(yy,mm,dd);
+    while(cur<=end){ const dt=new Date(cur); fn(dt.getUTCFullYear(),dt.getUTCMonth(),dt.getUTCDate()); cur+=864e5; } };
+  const monthOf=(yy,mm)=>{ const k=mkey(yy,mm); return S.months[k]||(S.months[k]={cells:{},fakt:{},note:{},std:''}); };
   $('#aC').onchange=()=>{ $('#aW').checked=$('#aC').value!=='R'; };
   $('#aW').checked=false;
+  $('#aF').onchange=()=>{ if($('#aT').value<$('#aF').value) $('#aT').value=$('#aF').value; };
   $('#aAdd').onclick=()=>{
-    const id=$('#aP').value, code=$('#aC').value, [f,t]=rng(); const [p,kind]=findPerson(id); if(!p||!f||!t) return;
-    const mo=curMonth(); mo.cells[id]=mo.cells[id]||{};
-    for(let d=f;d<=t;d++){ if($('#aW').checked&&!['Dp','+'].includes(autoCode(y,m,d,kind))) continue; mo.cells[id][d]=code; }
-    save(); renderAbs();
+    const id=$('#aP').value, code=$('#aC').value, r=rng(); const [p,kind]=findPerson(id); if(!p||!r) return;
+    let cnt=0;
+    eachDay(r[0],r[1],(yy,mm,d)=>{
+      if($('#aW').checked&&!['Dp','+'].includes(autoCode(yy,mm,d,kind))) return;
+      const mo=monthOf(yy,mm); mo.cells[id]=mo.cells[id]||{}; mo.cells[id][d]=code; cnt++; });
+    save(); renderAbs(); const el2=$('#aMsg'); if(el2) el2.textContent=`U vendosën ${cnt} ditë "${code}" (${r[0]} → ${r[1]}).`;
   };
-  $('#aClr').onclick=()=>{ const id=$('#aP').value,[f,t]=rng(),mo=curMonth(); if(!mo.cells[id]) return; for(let d=f;d<=t;d++) delete mo.cells[id][d]; save(); renderAbs(); };
+  $('#aClr').onclick=()=>{ const id=$('#aP').value, r=rng(); if(!r) return;
+    eachDay(r[0],r[1],(yy,mm,d)=>{ const mo=S.months[mkey(yy,mm)]; if(mo&&mo.cells[id]) delete mo.cells[id][d]; });
+    save(); renderAbs(); };
   const lGroup=()=>[...S.staff.teachers,...($('#lS').checked?S.staff.subs:[])];
   const lRng=()=>{ const f=+$('#lF').value.slice(8,10), t=+$('#lT').value.slice(8,10); return [Math.min(f,t),Math.max(f,t)]; };
   $('#lAdd').onclick=()=>{
