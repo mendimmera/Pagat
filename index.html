@@ -652,7 +652,7 @@ function initPersonSearch(){
     box.classList.add('open');
   };
   const mark=()=>{ list.querySelectorAll('.pcb-i').forEach(el=>el.classList.toggle('act',+el.dataset.i===act)); const el=list.querySelector('.pcb-i.act'); if(el) el.scrollIntoView({block:'nearest'}); };
-  const cur=all.find(p=>p.id===hid.value)||all[0];
+  const cur=all.find(p=>p.id===hid.value);
   if(cur){ hid.value=ABS_SEL=cur.id; q.value=cur.name; }
   q.onfocus=()=>{ q.select(); draw(); };
   q.oninput=()=>{ hid.value=''; draw(); };
@@ -664,7 +664,7 @@ function initPersonSearch(){
   };
   list.onmousedown=e=>{ e.preventDefault(); const it=e.target.closest('.pcb-i'); if(it) pick(shown[+it.dataset.i]); };
   q.onblur=()=>{ box.classList.remove('open'); const c=all.find(p=>p.id===hid.value);
-    if(c) q.value=c.name; else if(shown.length===1) pick(shown[0]); else { const p=all.find(x=>x.id===ABS_SEL); if(p){ hid.value=p.id; q.value=p.name; } } };
+    if(c) q.value=c.name; else if(shown.length===1) pick(shown[0]); else { const p=all.find(x=>x.id===ABS_SEL); if(p){ hid.value=p.id; q.value=p.name; } else q.value=''; } };
 }
 function renderAbs(){
   const {y,m}=S.ui, n=dim(y,m), el=$('#panel-abs');
@@ -721,12 +721,13 @@ function renderAbs(){
   $('#aW').checked=false;
   $('#aF').onchange=()=>{ if($('#aT').value<$('#aF').value) $('#aT').value=$('#aF').value; };
   $('#aAdd').onclick=()=>{
-    const id=$('#aP').value, code=$('#aC').value, r=rng(); const [p,kind]=findPerson(id); if(!p||!r) return;
+    const id=$('#aP').value, code=$('#aC').value, r=rng(); const [p,kind]=findPerson(id);
+    if(!p){ $('#aMsg').textContent='Zgjidh punonjësin.'; return; } if(!r) return;
     let cnt=0;
     eachDay(r[0],r[1],(yy,mm,d)=>{
       if($('#aW').checked&&!['Dp','+'].includes(autoCode(yy,mm,d,kind))) return;
       const mo=monthOf(yy,mm); mo.cells[id]=mo.cells[id]||{}; mo.cells[id][d]=code; cnt++; });
-    save(); renderAbs(); const el2=$('#aMsg'); if(el2) el2.textContent=`U vendosën ${cnt} ditë "${code}" (${r[0]} → ${r[1]}).`;
+    ABS_SEL=''; save(); renderAbs(); const el2=$('#aMsg'); if(el2) el2.textContent=`U vendosën ${cnt} ditë "${code}" (${r[0]} → ${r[1]}).`;
   };
   $('#aClr').onclick=()=>{ const id=$('#aP').value, r=rng(); if(!r) return;
     eachDay(r[0],r[1],(yy,mm,d)=>{ const mo=S.months[mkey(yy,mm)]; if(mo&&mo.cells[id]) delete mo.cells[id][d]; });
