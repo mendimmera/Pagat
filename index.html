@@ -30,7 +30,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .brand small{display:block;font-weight:400;color:var(--muted);font-size:12px}
 .ctrl{display:flex;gap:6px;align-items:center}
 .ctrl label{color:var(--muted);font-size:13px}
-select,input[type=text],input[type=number],input[type=date],textarea{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff;min-width:0}
+select,input[type=text],input[type=search],input[type=number],input[type=date],textarea{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff;min-width:0}
 textarea{width:100%;resize:vertical}
 .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;cursor:pointer;white-space:nowrap}
 .btn:hover{background:#f8fafc}
@@ -55,9 +55,18 @@ table.ed td{padding:3px 4px;border-bottom:1px solid #eceef1;vertical-align:middl
 table.ed input{width:100%}
 table.ed td.num{width:36px;color:var(--muted);text-align:center}
 .tbl-scroll{max-height:68vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.pcb{position:relative}
+.pcb-list{position:absolute;left:0;right:0;top:100%;margin-top:2px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(16,24,40,.15);max-height:260px;overflow:auto;z-index:15;display:none}
+.pcb.open .pcb-list{display:block}
+.pcb-g{padding:4px 10px;font-size:11.5px;color:var(--muted);background:#f3f4f6;position:sticky;top:0}
+.pcb-i{padding:7px 10px;cursor:pointer}
+.pcb-i small{color:var(--muted)}
+.pcb-i.act,.pcb-i:hover{background:#e8efff}
+.pcb-none{padding:8px 10px;color:var(--muted);font-size:13.5px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 18px}
 .field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:2px}
 .field input,.field textarea,.field select{width:100%}
+.field input[type=search]{width:100%}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{background:#eef2f7;border-radius:999px;padding:3px 10px;font-size:13px}
 .abs-list{list-style:none;margin:8px 0 0;padding:0}
@@ -623,13 +632,47 @@ function absGroups(runs){ // grupon punonjësit me të njëjtat ditë dhe kod (p
     else list.forEach(o=>o.runs.forEach(r=>out.push({code:r.code,from:r.from,to:r.to,n:r.to-r.from+1,ids:[r.id],items:[r]}))); });
   return out.sort((a,b)=>(b.items.length>3)-(a.items.length>3)||a.items[0].p.name.localeCompare(b.items[0].p.name)||a.from-b.from);
 }
+let ABS_SEL='';
+const normQ=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function initPersonSearch(){
+  const box=$('#aPbox'), q=$('#aPq'), hid=$('#aP'), list=$('#aPl');
+  const all=[]; ALL_GROUPS().forEach(([t,l])=>l.forEach(p=>all.push({id:p.id,name:p.name||'',pos:p.pos||'',g:t,key:normQ((p.name||'')+' '+(p.pos||''))})));
+  let shown=[], act=-1;
+  const label=p=>p.name+(p.pos?' — '+p.pos:'');
+  const pick=p=>{ hid.value=ABS_SEL=p.id; q.value=p.name; box.classList.remove('open'); };
+  const draw=()=>{
+    const toks=normQ(q.value).split(' ').filter(Boolean);
+    shown=all.filter(p=>toks.every(t=>p.key.includes(t)));
+    shown.sort((a,b)=>{ const f=x=>toks.length&&normQ(x.name).split(' ').some(w=>w.startsWith(toks[0]))?0:1; return f(a)-f(b); });
+    act=shown.length?0:-1;
+    let h='',lastG=null;
+    shown.forEach((p,i)=>{ if(p.g!==lastG){ h+=`<div class="pcb-g">${esc(p.g)}</div>`; lastG=p.g; }
+      h+=`<div class="pcb-i${i===act?' act':''}" data-i="${i}">${esc(p.name)}${p.pos?` <small>— ${esc(p.pos)}</small>`:''}</div>`; });
+    list.innerHTML=h||'<div class="pcb-none">Nuk u gjet asnjë punonjës.</div>';
+    box.classList.add('open');
+  };
+  const mark=()=>{ list.querySelectorAll('.pcb-i').forEach(el=>el.classList.toggle('act',+el.dataset.i===act)); const el=list.querySelector('.pcb-i.act'); if(el) el.scrollIntoView({block:'nearest'}); };
+  const cur=all.find(p=>p.id===hid.value)||all[0];
+  if(cur){ hid.value=ABS_SEL=cur.id; q.value=cur.name; }
+  q.onfocus=()=>{ q.select(); draw(); };
+  q.oninput=()=>{ hid.value=''; draw(); };
+  q.onkeydown=e=>{
+    if(e.key==='ArrowDown'){ e.preventDefault(); if(!box.classList.contains('open')) draw(); else if(shown.length){ act=(act+1)%shown.length; mark(); } }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); if(shown.length){ act=(act-1+shown.length)%shown.length; mark(); } }
+    else if(e.key==='Enter'){ if(box.classList.contains('open')){ e.preventDefault(); if(shown[act]) pick(shown[act]); } }
+    else if(e.key==='Escape'){ box.classList.remove('open'); }
+  };
+  list.onmousedown=e=>{ e.preventDefault(); const it=e.target.closest('.pcb-i'); if(it) pick(shown[+it.dataset.i]); };
+  q.onblur=()=>{ box.classList.remove('open'); const c=all.find(p=>p.id===hid.value);
+    if(c) q.value=c.name; else if(shown.length===1) pick(shown[0]); else { const p=all.find(x=>x.id===ABS_SEL); if(p){ hid.value=p.id; q.value=p.name; } } };
+}
 function renderAbs(){
   const {y,m}=S.ui, n=dim(y,m), el=$('#panel-abs');
-  const opts=ALL_GROUPS().map(([t,l])=>`<optgroup label="${t}">${l.map(p=>`<option value="${p.id}">${esc(p.name)}${p.pos?' — '+esc(p.pos):''}</option>`).join('')}</optgroup>`).join('');
   const runs=absRuns();
   el.innerHTML=`<div class="card"><h2>Shto mungesë / raport / leje — ${MONTHS_CAP[m]} ${y}</h2>
     <div class="grid2">
-      <div class="field"><label>Punonjësi</label><select id="aP">${opts}</select></div>
+      <div class="field"><label>Punonjësi <span class="muted">(shkruaj çdo pjesë të emrit)</span></label>
+        <div class="pcb" id="aPbox"><input type="search" id="aPq" placeholder="Kërko punonjësin…" autocomplete="off" spellcheck="false"><input type="hidden" id="aP" value="${esc(ABS_SEL)}"><div class="pcb-list" id="aPl"></div></div></div>
       <div class="field"><label>Kodi</label><select id="aC"><option value="R">R — Raport</option><option value="Lz">Lz — Leje e zakonshme</option><option value="M">M — Mungesë</option></select></div>
       <div class="field"><label>Nga data</label><input type="date" id="aF" value="${iso(y,m,1)}"></div>
       <div class="field"><label>Deri më datë</label><input type="date" id="aT" value="${iso(y,m,1)}"></div>
@@ -667,6 +710,7 @@ function renderAbs(){
       <span class="muted">${r.from===r.to?r.from:r.from+' – '+r.to} ${MONTHS_CAP[m]} (${r.to-r.from+1} ditë)</span>
       <button class="btn sm danger" data-del="${r.id}|${r.from}|${r.to}">Hiq</button></li>`).join('')).join('')}</ul>`:'<p class="muted">Asnjë mungesë e regjistruar — të gjithë dalin me kodet automatike.</p>'}
   </div>`;
+  initPersonSearch();
   const rng=()=>{ let f=$('#aF').value, t=$('#aT').value; if(!f||!t) return null; if(t<f)[f,t]=[t,f]; return [f,t]; };
   const eachDay=(f,t,fn)=>{ // kalon çdo ditë nga data f deri te t (YYYY-MM-DD), edhe përmes disa muajsh
     let [yy,mm,dd]=f.split('-').map(Number); mm--; const end=Date.UTC(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8,10));
