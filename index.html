@@ -112,6 +112,8 @@ table.mes th.it{font-style:italic}
 .mes-sign{margin:4mm 0 0 43%;width:30%;text-align:center;font-size:11pt;break-inside:avoid}
 .mes-sign b{display:block}
 
+/* Pushime: grupet */
+td.b-g{white-space:nowrap}label.bg{display:inline-flex;align-items:center;gap:3px;margin-right:10px;font-size:13px;cursor:pointer}label.bg input{width:auto}
 /* Sekretare / Sanitare */
 .sk-meta{display:flex;justify-content:space-between;font-weight:700;font-size:12pt;margin-top:12mm}
 .sk-sub{margin-top:4mm;font-size:12pt;line-height:5.6mm}
@@ -280,6 +282,7 @@ tr.spc{display:none}
   table.ed td.b-t{grid-column:4/7;grid-row:1} table.ed td.b-t::before{content:'Deri më datë'}
   table.ed td.b-n{grid-column:1/6;grid-row:2} table.ed td.b-n::before{content:'Përshkrimi'}
   table.ed td.b-x{grid-column:6/7;grid-row:2;align-self:end}
+  table.ed td.b-g{grid-column:1/7;grid-row:3;white-space:normal} table.ed td.b-g::before{content:'Vlen për'}
   table.ed td.h-x .btn,table.ed td.b-x .btn{width:100%}
   .sh-hint{display:block}
 }
@@ -389,16 +392,26 @@ function curMonth(){ const k=mkey(S.ui.y,S.ui.m); return S.months[k]||(S.months[
 function stdDays(){ const v=curMonth().std; return (v===''||v==null||isNaN(+v))?(+S.set.std||22):+v; }
 
 /* kodi automatik i një dite (si formula në Excel) */
-function autoCode(y,m,d,kind){
+const BRK_GROUPS=[['mes','Mësuesit'],['sek','Sekretarja'],['roje','Rojet'],['san','Sanitaret']];
+function grpOf(id){ // grupi i punonjësit: mes (mësues + zëvendësues), sek, roje ose san
+  if(S.staff.teachers.some(p=>p.id===id)||S.staff.subs.some(p=>p.id===id)) return 'mes';
+  if(S.staff.sek.some(p=>p.id===id)) return 'sek';
+  const q=S.staff.san.find(p=>p.id===id); if(q) return /roj/i.test(q.pos||'')?'roje':'san';
+  return null;
+}
+function breakApplies(b,id){ // pushimet e vjetra (pa fushën g) vlejnë për të gjithë
+  if(!Array.isArray(b.g)||id==null) return true; const g=grpOf(id); return !g||b.g.includes(g);
+}
+function autoCode(y,m,d,kind,id){
   const w=dow(y,m,d); if(w===0||w===6) return 'P';
   const k=iso(y,m,d);
   if(S.holidays.some(h=>h.date===k)) return 'Fz';
-  if(S.breaks.some(b=>b.from&&b.to&&k>=b.from&&k<=b.to)) return 'P';
+  if(S.breaks.some(b=>b.from&&b.to&&k>=b.from&&k<=b.to&&breakApplies(b,id))) return 'P';
   return kind==='mes'?'Dp':'+';
 }
 function codeOf(id,d,kind){
   const mo=curMonth(); const o=mo.cells[id]&&mo.cells[id][d];
-  return o||autoCode(S.ui.y,S.ui.m,d,kind);
+  return o||autoCode(S.ui.y,S.ui.m,d,kind,id);
 }
 function workDays(id,kind,n,std){ // ditë pune = standarde − (R/M që bien në ditë pune); nëse R+M gjithsej (ditë kalendarike) > standarde → 0
   let abs=0; for(let d=1;d<=n;d++){ const k=codeOf(id,d,kind); if(k==='R'||k==='M') abs++; }
@@ -407,7 +420,7 @@ function workDays(id,kind,n,std){ // ditë pune = standarde − (R/M që bien n�
 function deducted(id,kind,n){ // ditë të zbritura: R dhe M vetëm kur bien në ditë pune; Lz nuk zbritet kurrë
   const {y,m}=S.ui; let c=0;
   for(let d=1;d<=n;d++){ const k=codeOf(id,d,kind);
-    if((k==='R'||k==='M')&&['Dp','+'].includes(autoCode(y,m,d,kind))) c++; }
+    if((k==='R'||k==='M')&&['Dp','+'].includes(autoCode(y,m,d,kind,id))) c++; }
   return c;
 }
 function countCode(id,code,kind,n){ let c=0; for(let d=1;d<=n;d++) if(codeOf(id,d,kind)===code) c++; return c; }
@@ -544,7 +557,7 @@ function renderDocs(){
     </div>
     <div class="chips" style="margin-top:8px">
       ${fz.map(h=>`<span class="chip" title="${esc(h.name)}"><b>Fz</b> ${fmt(h.date)} · ${esc(h.name.replace(/\s*\(.*$/,''))}</span>`).join('')||'<span class="chip">Pa festa zyrtare këtë muaj</span>'}
-      ${br.map(b=>`<span class="chip"><b>P</b> ${fmt(b.from)} – ${fmt(b.to)} · ${esc(b.name||'Pushime')}</span>`).join('')}
+      ${br.map(b=>`<span class="chip"><b>P</b> ${fmt(b.from)} – ${fmt(b.to)} · ${esc(b.name||'Pushime')}${Array.isArray(b.g)&&b.g.length<4?' ('+(BRK_GROUPS.filter(x=>b.g.includes(x[0])).map(x=>x[1]).join(', ')||'askush')+')':''}</span>`).join('')}
     </div>
     ${lastH<k1?`<div class="warn">Kujdes: lista e festave mbaron më ${lastH?fmt(lastH)+' '+lastH.slice(0,4):'—'}. Për këtë muaj shto festat/pushimet në tabin “Festat &amp; pushimet”, përndryshe të gjitha ditët e punës dalin “Dp”.</div>`:''}
     <div class="note" style="margin-top:8px">Në dokument: kliko një ditë për të vendosur <b>R</b> (raport) → <b>Lz</b> (leje) → <b>M</b> (mungesë) → përsëri automatik. Kliko mbi “Fakt” dhe “Shenime” për t’i shkruar. Për shumë ditë njëherësh përdor tabin “Mungesat”.</div>
@@ -685,8 +698,8 @@ function renderAbs(){
     </div>
     <p class="muted" style="font-size:13px;margin:8px 0 0"><b>Intervali mund të shtrihet në disa muaj</b> (p.sh. raport lindjeje): zgjidh datën e parë dhe të fundit, dhe kodi vendoset automatikisht në çdo muaj përkatës. Raporti (R) zakonisht shënohet çdo ditë kalendarike; leja (Lz) zakonisht vetëm ditët e punës. “Ditë pune” = standarde − R − M, ku zbriten vetëm ditët që bien në ditë pune; Lz nuk zbritet. Nëse R + M gjithsej (të gjitha ditët kalendarike) janë mbi standarden, ditë pune del 0.</p>
   </div>
-  <div class="card"><h2>Leje e zakonshme për të gjithë mësuesit — ${MONTHS_CAP[m]} ${y}</h2>
-    <p class="muted" style="font-size:13px;margin:0 0 8px">P.sh. për verën: vendos intervalin dhe të gjithë mësuesit marrin “Lz”. Sekretarja, sanitaret dhe rojet nuk preken.</p>
+  <div class="card"><h2>Leje e zakonshme për grupe — ${MONTHS_CAP[m]} ${y}</h2>
+    <p class="muted" style="font-size:13px;margin:0 0 8px">P.sh. për verën: vendos intervalin dhe të gjithë mësuesit marrin “Lz”. Sekretarja, rojet dhe sanitaret marrin “Lz” vetëm nëse i zgjedh më poshtë (secili grup më vete).</p>
     <div class="grid2">
       <div class="field"><label>Nga data</label><input type="date" id="lF" min="${iso(y,m,1)}" max="${iso(y,m,n)}" value="${iso(y,m,1)}"></div>
       <div class="field"><label>Deri më datë</label><input type="date" id="lT" min="${iso(y,m,1)}" max="${iso(y,m,n)}" value="${iso(y,m,n)}"></div>
@@ -694,10 +707,13 @@ function renderAbs(){
     <div class="row" style="margin-top:10px">
       <label><input type="checkbox" id="lW" checked> vetëm ditët e punës (kalo fundjavat, festat dhe pushimet)</label>
       <label><input type="checkbox" id="lS"> përfshi edhe zëvendësuesit / praktikantët</label>
+      <label><input type="checkbox" id="lK"> përfshi sekretaren</label>
+      <label><input type="checkbox" id="lR"> përfshi rojet</label>
+      <label><input type="checkbox" id="lN"> përfshi sanitaret</label>
       <label><input type="checkbox" id="lO" checked> mos prek ditët me R ose M</label>
     </div>
     <div class="row" style="margin-top:10px">
-      <button class="btn primary" id="lAdd">Shto Lz për të gjithë mësuesit</button>
+      <button class="btn primary" id="lAdd">Shto Lz për të zgjedhurit</button>
       <button class="btn" id="lClr">Hiq Lz në këtë interval</button>
       <span class="muted" id="lMsg" style="font-size:13px"></span>
     </div>
@@ -725,23 +741,25 @@ function renderAbs(){
     if(!p){ $('#aMsg').textContent='Zgjidh punonjësin.'; return; } if(!r) return;
     let cnt=0;
     eachDay(r[0],r[1],(yy,mm,d)=>{
-      if($('#aW').checked&&!['Dp','+'].includes(autoCode(yy,mm,d,kind))) return;
+      if($('#aW').checked&&!['Dp','+'].includes(autoCode(yy,mm,d,kind,id))) return;
       const mo=monthOf(yy,mm); mo.cells[id]=mo.cells[id]||{}; mo.cells[id][d]=code; cnt++; });
     ABS_SEL=''; save(); renderAbs(); const el2=$('#aMsg'); if(el2) el2.textContent=`U vendosën ${cnt} ditë "${code}" (${r[0]} → ${r[1]}).`;
   };
   $('#aClr').onclick=()=>{ const id=$('#aP').value, r=rng(); if(!r) return;
     eachDay(r[0],r[1],(yy,mm,d)=>{ const mo=S.months[mkey(yy,mm)]; if(mo&&mo.cells[id]) delete mo.cells[id][d]; });
     save(); renderAbs(); };
-  const lGroup=()=>[...S.staff.teachers,...($('#lS').checked?S.staff.subs:[])];
+  const lGroup=()=>{ const sk=S.staff.san.map(p=>[p,/roj/i.test(p.pos||'')?'roje':'san']);
+    return [...S.staff.teachers,...($('#lS').checked?S.staff.subs:[]),...($('#lK').checked?S.staff.sek:[]),
+      ...sk.filter(([,g])=>g==='roje'?$('#lR').checked:$('#lN').checked).map(([p])=>p)]; };
   const lRng=()=>{ const f=+$('#lF').value.slice(8,10), t=+$('#lT').value.slice(8,10); return [Math.min(f,t),Math.max(f,t)]; };
   $('#lAdd').onclick=()=>{
     const [f,t]=lRng(); if(!f||!t) return; const mo=curMonth(); let cnt=0;
     lGroup().forEach(p=>{ mo.cells[p.id]=mo.cells[p.id]||{};
       for(let d=f;d<=t;d++){
-        if($('#lW').checked&&autoCode(y,m,d,'mes')!=='Dp') continue;
+        if($('#lW').checked&&autoCode(y,m,d,'mes',p.id)!=='Dp') continue;
         const cur=mo.cells[p.id][d]; if($('#lO').checked&&(cur==='R'||cur==='M')) continue;
         mo.cells[p.id][d]='Lz'; cnt++; } });
-    save(); renderAbs(); $('#lMsg').textContent=`U vendosën ${cnt} ditë Lz (${lGroup().length} mësues).`;
+    save(); renderAbs(); $('#lMsg').textContent=`U vendosën ${cnt} ditë Lz (${lGroup().length} punonjës).`;
   };
   $('#lClr').onclick=()=>{
     const [f,t]=lRng(); const mo=curMonth(); let cnt=0;
@@ -795,16 +813,19 @@ function renderHol(){
     ${S.holidays.map((h,i)=>`<tr><td class="h-d"><input type="date" data-h="${i}|date" value="${h.date}"></td><td class="h-n"><input type="text" data-h="${i}|name" value="${esc(h.name)}"></td><td class="h-x"><button class="btn sm danger" data-hr="${i}">✕</button></td></tr>`).join('')}
     </tbody></table></div><div style="margin-top:8px"><button class="btn" id="hAdd">+ Shto festë</button></div></div>
   <div class="card"><h2>Pushime shkollore (marrin “P”)</h2>
-    <p class="muted" style="font-size:13px">Data e parë dhe e fundit; ditët ndërmjet dalin “P”. Festa zyrtare ka përparësi (Fz). Për një ditë të vetme shkruaj të njëjtën datë në të dyja.</p>
-    <table class="ed"><thead><tr><th style="width:150px">Nga data</th><th style="width:150px">Deri në datën</th><th>Përshkrimi</th><th></th></tr></thead><tbody>
-    ${S.breaks.map((b,i)=>`<tr><td class="b-f"><input type="date" data-b="${i}|from" value="${b.from}"></td><td class="b-t"><input type="date" data-b="${i}|to" value="${b.to}"></td><td class="b-n"><input type="text" data-b="${i}|name" value="${esc(b.name||'')}"></td><td class="b-x"><button class="btn sm danger" data-br="${i}">✕</button></td></tr>`).join('')}
+    <p class="muted" style="font-size:13px">Data e parë dhe e fundit; ditët ndërmjet dalin “P” për grupet e shënuara te “Vlen për” (heq shenjën te sekretarja, rojet ose sanitaret nëse ata vazhdojnë të punojnë). Festa zyrtare ka përparësi (Fz). Për një ditë të vetme shkruaj të njëjtën datë në të dyja.</p>
+    <table class="ed"><thead><tr><th style="width:150px">Nga data</th><th style="width:150px">Deri në datën</th><th>Përshkrimi</th><th>Vlen për</th><th></th></tr></thead><tbody>
+    ${S.breaks.map((b,i)=>`<tr><td class="b-f"><input type="date" data-b="${i}|from" value="${b.from}"></td><td class="b-t"><input type="date" data-b="${i}|to" value="${b.to}"></td><td class="b-n"><input type="text" data-b="${i}|name" value="${esc(b.name||'')}"></td><td class="b-g">${BRK_GROUPS.map(([k,t])=>`<label class="bg"><input type="checkbox" data-bg="${i}|${k}"${(!Array.isArray(b.g)||b.g.includes(k))?' checked':''}> ${t}</label>`).join('')}</td><td class="b-x"><button class="btn sm danger" data-br="${i}">✕</button></td></tr>`).join('')}
     </tbody></table><div style="margin-top:8px"><button class="btn" id="bAdd">+ Shto pushim</button></div></div>`;
   el.querySelectorAll('[data-h]').forEach(i=>i.onchange=()=>{ const [n,k]=i.dataset.h.split('|'); S.holidays[+n][k]=i.value; save(); if(k==='date') renderHol(); });
   el.querySelectorAll('[data-b]').forEach(i=>i.onchange=()=>{ const [n,k]=i.dataset.b.split('|'); S.breaks[+n][k]=i.value; save(); });
+  el.querySelectorAll('[data-bg]').forEach(i=>i.onchange=()=>{ const [n,k]=i.dataset.bg.split('|'); const b=S.breaks[+n];
+    const cur=Array.isArray(b.g)?b.g.slice():BRK_GROUPS.map(x=>x[0]);
+    b.g=BRK_GROUPS.map(x=>x[0]).filter(x=>x===k?i.checked:cur.includes(x)); save(); });
   el.querySelectorAll('[data-hr]').forEach(b=>b.onclick=()=>{ S.holidays.splice(+b.dataset.hr,1); save(); renderHol(); });
   el.querySelectorAll('[data-br]').forEach(b=>b.onclick=()=>{ S.breaks.splice(+b.dataset.br,1); save(); renderHol(); });
   $('#hAdd').onclick=()=>{ S.holidays.push({date:iso(S.ui.y,S.ui.m,1),name:''}); save(); renderHol(); };
-  $('#bAdd').onclick=()=>{ S.breaks.push({from:iso(S.ui.y,S.ui.m,1),to:iso(S.ui.y,S.ui.m,1),name:'Pushime shkollore'}); save(); renderHol(); };
+  $('#bAdd').onclick=()=>{ S.breaks.push({from:iso(S.ui.y,S.ui.m,1),to:iso(S.ui.y,S.ui.m,1),name:'Pushime shkollore',g:BRK_GROUPS.map(x=>x[0])}); save(); renderHol(); };
 }
 
 /* ------------------------------------------------------------------ */
